@@ -90,6 +90,20 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 .table-head .lamp{width:184px;height:184px;margin:0;flex:0 0 auto}
 .table-head .name{font-family:var(--serif);font-size:25px}
 .table-head .where{color:var(--faint);font-size:14px;margin-top:1px}
+.tabletop{position:relative;width:min(430px,92vw);height:252px;margin-top:2px}
+.tabletop .lamp{position:absolute;left:50%;top:34px;transform:translateX(-50%)}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;color:var(--faint);transition:color .4s}
+.seat i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;
+  background:rgba(64,40,24,.8);border:1.5px solid rgba(255,196,120,.28);transition:all .45s ease}
+.seat.on{color:var(--ink)}
+.seat.on i{border-color:var(--amber);box-shadow:0 0 22px rgba(255,180,84,.75);transform:scale(1.14)}
+.seat.you i{border-color:rgba(159,216,201,.55);background:rgba(38,92,78,.8)}
+.seat.you.on i{border-color:var(--sage);box-shadow:0 0 26px rgba(159,216,201,.9)}
+.seat.you{color:#a8d8c8;font-weight:700}
+.lamp.celebrate .halo{animation:celebrate 1.6s ease}
+@keyframes celebrate{0%{transform:scale(1)}30%{transform:scale(1.55)}60%{transform:scale(1.25)}100%{transform:scale(1.35)}}
+.lamp.yield .halo{animation:yieldpulse .9s ease 2}
+@keyframes yieldpulse{0%,100%{opacity:.75}50%{opacity:1;transform:scale(1.3)}}
 .stream{max-width:820px;margin:0 auto;padding:34px 26px 190px;display:flex;flex-direction:column;gap:26px}
 .empty{text-align:center;color:var(--faint);font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.7;padding:56px 20px}
 .msg{max-width:86%;animation:rise .45s ease}
@@ -212,8 +226,15 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 <!-- ============ TABLE ============ -->
 <main class="screen" id="table">
   <div class="table-head">
+    <div class="tabletop" aria-label="Seats around the table">
+    <div class="seat" data-seat="Grandma" style="left:6%;top:8px"><i>G</i>Grandma</div>
+    <div class="seat" data-seat="Dad" style="left:0;top:96px"><i>D</i>Dad</div>
+    <div class="seat" data-seat="Mom" style="right:0;top:96px"><i>M</i>Mom</div>
+    <div class="seat" data-seat="Cousin" style="right:6%;top:8px"><i>C</i>Cousin</div>
+    <div class="seat you" data-seat="You" style="left:50%;bottom:0;transform:translateX(-50%)"><i>You</i>head of the table</div>
     <div class="lamp" id="lamp" aria-hidden="true"><div class="halo"></div>
       <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
+    </div>
     </div>
     <div><div class="name">It Matters</div><div class="where">Sunday dinner, everyone&rsquo;s here</div><div class="where" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
   </div>
@@ -235,7 +256,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <div id="statusLine" role="status">The floor belongs to everyone.</div>
     <div class="turns">
       <button class="turn speak active" id="speakBtn" disabled aria-pressed="true">Listening<small>family talks, captions appear — tap to pause</small></button>
-      <button class="turn sign" id="signBtn" disabled>Sign now<small>sign in ASL, the table hears you</small></button>
+      <button class="turn sign active" id="signBtn" disabled aria-pressed="true">Watching for signing<small>just sign — no buttons, the table hears you</small></button>
     </div>
     <form id="typeForm">
       <label class="sr" for="typeInput">Type instead of speaking</label>
@@ -244,6 +265,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     </form>
     <div class="dock-links">
       <button id="missBtn">What did I miss?</button>
+      <button id="toastBtn">Raise a toast</button>
       <button id="fontBtn" aria-label="Caption size">Bigger captions</button>
       <button id="typeToggle" aria-expanded="false">Type instead</button>
       <button id="endBtn">End dinner</button>
@@ -295,8 +317,14 @@ const $=id=>document.getElementById(id);
 const stream=$("stream"),lamp=$("lamp"),statusLine=$("statusLine");
 let mode="idle"; // idle | live | mock | demo
 let history=[]; // {who:'hearing'|'deaf'|'system', text, flagged, el}
-let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null;
-let micOn=true,signing=false,idleTimer=null,demoTimers=[];
+let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null,handsFree=false;
+let micOn=true,signOn=true,signing=false,hearingActive=false,idleTimer=null,demoTimers=[];
+const publishedSegs=new Set();
+const FAMILY_SEATS=["Grandma","Dad","Mom","Cousin"];let seatIdx=0,lastYield=0,lastDeafAt=0;
+function lightSeat(name){
+  document.querySelectorAll(".seat").forEach(el=>el.classList.toggle("on",el.dataset.seat===name));
+}
+function celebrate(){lamp.classList.add("celebrate");setTimeout(()=>lamp.classList.remove("celebrate"),1700);}
 const NEVER=[/\bnever\s*mind\b/i,/\bnot important\b/i,/\bi'?ll tell you later\b/i,/\bforget it\b/i,/\bdoesn'?t matter\b/i];
 
 function showScreen(name){
@@ -304,6 +332,7 @@ function showScreen(name){
   window.scrollTo({top:0});
 }
 function setLamp(state){lamp.className="lamp"+(state?" "+state:"");}
+function refreshLamp(){if($("alertBox").classList.contains("show"))return;setLamp(signing?"bright":hearingActive?"soft":"");}
 function setStatus(s){statusLine.textContent=s;}
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function enableTurns(on){$("speakBtn").disabled=!on;$("signBtn").disabled=!on;}
@@ -321,7 +350,17 @@ function addMsg(who,text,opts={}){
     if(fixed&&fixed.trim()){div.querySelector(".txt").textContent=fixed.trim();const h=history.find(x=>x.el===div);if(h)h.text=fixed.trim();speakAloud(fixed.trim());}
   });}
   stream.appendChild(div);scrollToLatest();
-  if(who==="deaf")setLamp("bright");else if(who==="hearing")setLamp("soft");
+  if(who==="deaf"){lightSeat("You");lastDeafAt=Date.now();}
+  else if(who==="hearing"){
+    lightSeat(FAMILY_SEATS[seatIdx++%FAMILY_SEATS.length]);
+    // The whole table laughing right after the Deaf member's line: mark it.
+    if(/\bha+\b|funny|hilarious/i.test(text)&&Date.now()-lastDeafAt<25000){
+      celebrate();div.classList.add("laugh");
+      const tag=document.createElement("span");tag.className="voiced";tag.textContent="the table laughed — that one landed";
+      div.appendChild(tag);history.length&&0;
+    }
+  }
+  if(who==="deaf"){signing=true;refreshLamp();setTimeout(()=>{signing=false;refreshLamp();},4200);}else if(who==="hearing"&&!signing)setLamp("soft");
   history.push({who,text,flagged,el:div,at:Date.now()});
   if(flagged)neverMindAlert(text);
   armIdle();
@@ -363,14 +402,17 @@ const SCRIPT=[
  ["deaf","Me. And next Sunday, my place. I'm cooking."],
 ];
 function runScript(){
+  // Both directions at once, like a real table: family captions and signed
+  // lines land in the same stream, sometimes in the same breath.
   let i=0;enableTurns(true);
   const step=()=>{
-    if(i>=SCRIPT.length){addMsg("system","That's the demo dinner. At a real table, those lines come from your family's voices — and real signing.");setLamp("");setStatus("Your turn, whenever you're ready.");return;}
+    if(i>=SCRIPT.length){addMsg("system","That's the demo dinner. At a real table, those lines come from your family's voices — and real signing, both at once, no buttons to press.");setLamp("");setStatus("Your turn, whenever you're ready.");return;}
     const[who,text]=SCRIPT[i++];
-    setLamp(who==="deaf"?"bright":"soft");
+    if(who==="deaf"){signing=true;refreshLamp();}
     addMsg(who,text);
     if(who==="deaf")speakAloud(text);
-    demoTimers.push(setTimeout(step,3400));
+    // Next line starts while this one is still landing — overlap on purpose.
+    demoTimers.push(setTimeout(step,who==="hearing"&&SCRIPT[i]&&SCRIPT[i][0]==="deaf"?1500:3000));
   };
   step();
 }
@@ -384,7 +426,8 @@ $("demoBtn").addEventListener("click",()=>{
 $("mockBtn").addEventListener("click",()=>{
   mode="mock";showScreen("table");enableTurns(true);
   setStatus("No camera tonight — the buttons will play along.");
-  addMsg("system","Listening is already on — tap it to pause. Tap “Sign now” and sample lines will appear so you can feel how the table works.");
+  addMsg("system","Both directions are already on — family captions and signing, at the same time. Nobody presses anything to take a turn.");
+  demoTimers.push(setTimeout(()=>{if(mode==="mock"){addMsg("hearing",MOCK_HEARING[mh++%MOCK_HEARING.length]);setTimeout(()=>{const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},900);}},1200));
 });
 
 /* ---------- live session ---------- */
@@ -421,6 +464,7 @@ async function startLive(){
   btn.disabled=false;btn.textContent="Sit down to dinner";
 }
 async function connect(mint){
+  handsFree=!!mint.hands_free;
   clientSecret=mint.client_secret.value;
   pc=new RTCPeerConnection({iceServers:mint.ice_servers||[]});
   events=pc.createDataChannel("sign-speak-events");
@@ -455,7 +499,7 @@ function trickle(pending){
   fetch(callUrl,{method:"PATCH",headers:{Authorization:`Bearer ${clientSecret}`,"Content-Type":"application/trickle-ice-sdpfrag"},body:lines.join("\r\n")+"\r\n"}).catch(()=>{});
 }
 function sendEvent(ev){if(events&&events.readyState==="open")events.send(JSON.stringify({event_id:crypto.randomUUID(),...ev}));}
-let interimEl=null;
+const interimEls={};
 function handleEvent(ev){
   if(ev.type==="session.waiting"){
     const q=$("queueBox");q.classList.add("show");
@@ -464,18 +508,44 @@ function handleEvent(ev){
   }
   if(ev.type==="session.admitted"){
     $("queueBox").classList.remove("show");enableTurns(true);setLamp("");
-    setStatus("You're seated. Speak, or sign — the floor is yours.");
-    addMsg("system","You're seated. The floor belongs to everyone.");
-    sendEvent({type:micOn?"asr.unmute":"asr.mute"});armIdle();
+    setStatus("You're seated. Just talk, just sign — both at once.");
+    addMsg("system","You're seated. Family can talk and the Deaf member can sign at the same time — nobody presses anything to take a turn.");
+    $("camDrawer").classList.add("show");
+    sendEvent({type:micOn?"asr.unmute":"asr.mute"});
+    if(!handsFree&&signOn)sendEvent({type:"slr.start"}); // fallback: always-on utterance
+    armIdle();
   }
-  if(ev.type==="asr.transcript.delta"&&micOn)showInterim("hearing",ev.text);
-  if(ev.type==="asr.transcript.done"&&ev.text){clearInterim();addMsg("hearing",ev.text.trim());}
-  if(ev.type==="slr.transcript.delta"&&signing)showInterim("deaf",ev.text);
+  if(ev.type==="sign_activity_detection.activity"||ev.type==="hotsign.activity"){
+    signing=ev.state==="signing"&&signOn;refreshLamp();
+    if(signing){
+      setStatus("Signing — the lamp leans in.");
+      if(hearingActive&&Date.now()-lastYield>20000){ // wants the floor
+        lastYield=Date.now();lamp.classList.add("yield");
+        setTimeout(()=>lamp.classList.remove("yield"),1900);
+        addMsg("system","Hold on — signing at the table. Eyes this way.");
+      }
+    }
+  }
+  if(ev.type==="asr.transcript.delta"&&micOn){hearingActive=true;refreshLamp();showInterim("hearing",ev.text);}
+  if(ev.type==="asr.transcript.done"&&ev.text){hearingActive=false;clearInterim("hearing");addMsg("hearing",ev.text.trim());refreshLamp();}
+  if(ev.type==="slr.transcript.delta"&&signOn){
+    signing=true;refreshLamp();
+    // Continuous mode: locked phrases publish themselves, mid-signing.
+    let tentative="";
+    for(const seg of ev.segments||[]){
+      if(seg.status==="final"&&seg.text&&seg.text.trim()&&!publishedSegs.has(seg.id)){
+        publishedSegs.add(seg.id);addMsg("deaf",seg.text.trim());speakAloud(seg.text.trim());
+      }else if(seg.status!=="final")tentative+=(tentative?" ":"")+seg.text;
+    }
+    if(tentative)showInterim("deaf",tentative);else if(!(ev.segments||[]).length)showInterim("deaf",ev.text);
+  }
   if(ev.type==="slr.transcript.done"){
-    clearInterim();signing=false;$("signBtn").classList.remove("active");
-    setStatus("The floor belongs to everyone.");
-    if(ev.text&&ev.text.trim()){addMsg("deaf",ev.text.trim());speakAloud(ev.text.trim());}
-    else addMsg("system","The lamp didn't catch that one. Face the camera, hands in the light, and sign it once more — it matters.");
+    clearInterim("deaf");signing=false;refreshLamp();
+    const fresh=(ev.segments||[]).filter(seg=>seg.text&&seg.text.trim()&&!publishedSegs.has(seg.id));
+    if(fresh.length){for(const seg of fresh){publishedSegs.add(seg.id);addMsg("deaf",seg.text.trim());speakAloud(seg.text.trim());}}
+    else if(ev.text&&ev.text.trim()&&!(ev.segments||[]).length){addMsg("deaf",ev.text.trim());speakAloud(ev.text.trim());}
+    // No confirm step, ever: words land and are spoken on their own.
+    if(!handsFree&&signOn&&mode==="live")sendEvent({type:"slr.start"}); // keep listening
   }
   if(ev.type==="usage.update"){$("usageLine").textContent=`Session usage so far: ${Math.round(ev.usage.input_seconds)} recognized seconds.`;}
   if(ev.type==="error"){
@@ -486,11 +556,13 @@ function handleEvent(ev){
 }
 function showInterim(who,text){
   if(!text)return;
-  if(!interimEl){interimEl=document.createElement("div");interimEl.className="msg interim "+who;stream.appendChild(interimEl);}
-  interimEl.innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span>${who==="hearing"?"Family":"Signed"}</span><span class="txt">${esc(text)}</span>`;
+  // One interim line per direction: family captions and signing never
+  // overwrite each other mid-sentence.
+  if(!interimEls[who]){interimEls[who]=document.createElement("div");interimEls[who].className="msg interim "+who;stream.appendChild(interimEls[who]);}
+  interimEls[who].innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span>${who==="hearing"?"Family":"Signed"}</span><span class="txt">${esc(text)}</span>`;
   scrollToLatest();
 }
-function clearInterim(){interimEl?.remove();interimEl=null;}
+function clearInterim(who){if(who){interimEls[who]?.remove();delete interimEls[who];}else{for(const k in interimEls)clearInterim(k);}}
 async function hangup(quiet){
   try{if(callUrl)await fetch(callUrl,{method:"DELETE",headers:{Authorization:`Bearer ${clientSecret}`}});}catch(e){}
   try{pc?.close();}catch(e){}
@@ -518,19 +590,24 @@ $("speakBtn").addEventListener("click",toggleMic);
 $("speakBtn").addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".turn"))e.preventDefault();});
 renderMic();
+function renderSign(){
+  const b=$("signBtn");
+  b.classList.toggle("active",signOn);b.setAttribute("aria-pressed",String(signOn));
+  b.innerHTML=signOn?"Watching for signing<small>just sign — no buttons, the table hears you</small>"
+                    :"Signing paused<small>tap when the table should watch again</small>";
+}
 $("signBtn").addEventListener("click",()=>{
-  if(mode==="mock"||mode==="demo"){
-    setLamp("bright");$("signBtn").classList.add("active");setStatus("Signing — the lamp leans in…");
-    setTimeout(()=>{$("signBtn").classList.remove("active");setStatus("The floor belongs to everyone.");
-      const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},1400);
-    return;
+  signOn=!signOn;renderSign();
+  if(mode==="live"){
+    mediaStream?.getVideoTracks().forEach(t=>t.enabled=signOn);
+    if(!handsFree)sendEvent({type:signOn?"slr.start":"slr.stop"});
+    if(signOn)$("camDrawer").classList.add("show");
   }
-  if(mode!=="live")return;
-  $("camDrawer").classList.add("show");
-  if(!signing){signing=true;$("signBtn").classList.add("active");setLamp("bright");
-    sendEvent({type:"slr.start"});setStatus("Signing — the lamp leans in. Tap again when you're done.");scrollToLatest();}
-  else{sendEvent({type:"slr.stop"});setStatus("Got it — turning your signing into words…");}
+  if(!signOn){signing=false;clearInterim("deaf");refreshLamp();}
+  setStatus(signOn?"Watching for signing — just sign, whenever.":"Signing paused. The lamp still listens to the family.");
 });
+$("signBtn").addEventListener("contextmenu",e=>e.preventDefault());
+renderSign();
 let capScale=1;
 $("fontBtn").addEventListener("click",()=>{
   capScale=capScale>=1.45?1:capScale+0.22;
@@ -548,6 +625,11 @@ $("typeForm").addEventListener("submit",e=>{
 });
 
 /* ---------- recap & after dinner ---------- */
+$("toastBtn").addEventListener("click",()=>{
+  celebrate();lightSeat("You");setLamp("bright");
+  addMsg("system","A toast — glasses up, eyes on each other. To everyone being in the conversation.");
+  setStatus("To family — all of it, all of us.");
+});
 $("missBtn").addEventListener("click",()=>{
   const said=history.filter(h=>h.who!=="system");
   const recent=said.slice(-6);

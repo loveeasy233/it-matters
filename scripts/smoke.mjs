@@ -63,10 +63,16 @@ ok("tap resumes + sample line",true);
 ok("lamp soft while family captions", await page.$eval("#lamp",e=>e.className.includes("soft")));
 await page.click("#fontBtn");
 ok("caption size grows", await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--capscale").trim()!==""));
-await page.click("#signBtn");
+ok("signing watch defaults on, no confirm step", await page.$eval("#signBtn",e=>e.getAttribute("aria-pressed")==="true"&&e.innerText.includes("Watching for signing")&&!document.body.innerText.includes("Tap again when you're done")));
 await page.waitForFunction(()=>document.body.innerText.includes("biggest bowl"),{timeout:5000});
-ok("sign sample line + voiced label", await page.evaluate(()=>document.body.innerText.includes("spoken aloud")));
-ok("lamp bright when Deaf member signs", await page.$eval("#lamp",e=>e.className.includes("bright")));
+ok("signed line auto-published + voiced label", await page.evaluate(()=>document.body.innerText.includes("spoken aloud")));
+ok("seat ring around lamp", await page.$$eval(".seat",els=>els.length===5));
+await page.click("#toastBtn");
+ok("toast moment", await page.evaluate(()=>document.body.innerText.includes("glasses up")));
+await page.click("#signBtn"); // pause watching
+ok("tap pauses signing watch", await page.$eval("#signBtn",e=>e.getAttribute("aria-pressed")==="false"&&e.innerText.includes("Signing paused")));
+await page.click("#signBtn"); // resume
+ok("tap resumes signing watch", await page.$eval("#signBtn",e=>e.getAttribute("aria-pressed")==="true"));
 
 // End dinner -> after-dinner screen with tonight's cards
 await page.click("#endBtn");
@@ -88,6 +94,10 @@ await page.setViewport({width:1180,height:820});await page.goto(base,{waitUntil:
 await page.click("#mockBtn");
 await new Promise(r=>setTimeout(r,600));
 await page.screenshot({path:shot("07-tablet.png")});
+await page.waitForFunction(()=>document.body.innerText.includes("Both directions are already on"),{timeout:5000});
+await page.waitForFunction(()=>document.querySelectorAll(".msg.hearing").length>=1&&document.querySelectorAll(".msg.deaf").length>=1,{timeout:8000});
+ok("mock: both directions land without pressing anything",true);
+ok("lamp bright + You seat lit when Deaf member signs", await page.evaluate(()=>document.getElementById("lamp").className.includes("bright")&&document.querySelector('.seat.you').classList.contains("on")));
 ok("tablet table renders, big lamp", await page.evaluate(()=>document.getElementById("lamp").getBoundingClientRect().width>=140));
 ok("turn buttons suppress context menu", await page.evaluate(()=>{
   const b=document.getElementById("speakBtn");
