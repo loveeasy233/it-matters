@@ -332,7 +332,7 @@ let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null,handsFre
 let micOn=true,signOn=true,signing=false,hearingActive=false,idleTimer=null,demoTimers=[];
 const publishedSegs=new Set();
 const tentativeSeen=new Map(); // segment id -> {text, since} for voice prefetch
-let lastYield=0,lastDeafAt=0;
+let lastYield=0,lastDeafAt=0,signStartedAt=0,heardWhileSigning="";
 /* --- who is talking? The API gives no speaker labels (checked the realtime
    contract: asr events carry text+segments only), so the table tells voices
    apart by sound: pitch + brightness sampled from the mic while a line is
@@ -633,6 +633,16 @@ function trickle(pending){
 }
 function sendEvent(ev){if(events&&events.readyState==="open")events.send(JSON.stringify({event_id:crypto.randomUUID(),...ev}));}
 const interimEls={};
+function publishDeaf(text){
+  const div=addMsg("deaf",text);speakAloud(text);
+  // Turn expiry: if the table moved on while this was being signed and
+  // recognized, say what it answers instead of landing out of nowhere.
+  if(heardWhileSigning&&signStartedAt&&Date.now()-signStartedAt>5000){
+    const tag=document.createElement("span");tag.className="voiced";
+    tag.textContent="\u21a9 catching up \u2014 that was for: \u201c"+(heardWhileSigning.length>60?heardWhileSigning.slice(0,60)+"\u2026":heardWhileSigning)+"\u201d";
+    div.appendChild(tag);
+  }
+}
 function handleEvent(ev){
   if(ev.type==="session.waiting"){
     const q=$("queueBox");q.classList.add("show");
@@ -650,7 +660,7 @@ function handleEvent(ev){
     armIdle();
   }
   if(ev.type==="sign_activity_detection.activity"||ev.type==="hotsign.activity"){
-    signing=ev.state==="signing"&&signOn;refreshLamp();
+    signing=ev.state==="signing"&&signOn;refreshLamp();if(signing&&!signStartedAt){signStartedAt=Date.now();heardWhileSigning="";}if(!signing)signStartedAt=0;
     if(signing){
       setStatus("Signing — the lamp leans in.");
       if(hearingActive&&Date.now()-lastYield>20000){ // wants the floor
@@ -661,14 +671,14 @@ function handleEvent(ev){
     }
   }
   if(ev.type==="asr.transcript.delta"&&micOn){hearingActive=true;refreshLamp();showInterim("hearing",ev.text);}
-  if(ev.type==="asr.transcript.done"&&ev.text){hearingActive=false;clearInterim("hearing");addMsg("hearing",ev.text.trim());refreshLamp();}
+  if(ev.type==="asr.transcript.done"&&ev.text){hearingActive=false;clearInterim("hearing");if(signing)heardWhileSigning=ev.text.trim();addMsg("hearing",ev.text.trim());refreshLamp();}
   if(ev.type==="slr.transcript.delta"&&signOn){
     signing=true;refreshLamp();
     // Continuous mode: locked phrases publish themselves, mid-signing.
     let tentative="";
     for(const seg of ev.segments||[]){
       if(seg.status==="final"&&seg.text&&seg.text.trim()&&!publishedSegs.has(seg.id)){
-        publishedSegs.add(seg.id);addMsg("deaf",seg.text.trim());speakAloud(seg.text.trim());
+        publishedSegs.add(seg.id);publishDeaf(seg.text.trim());
       }else if(seg.status==="finalizing"&&seg.text){
         // Settling phrases almost always lock as-is: synthesize now so
         // the voice is ready the instant it locks. Played only on an
@@ -690,8 +700,8 @@ function handleEvent(ev){
   if(ev.type==="slr.transcript.done"){
     clearInterim("deaf");signing=false;refreshLamp();
     const fresh=(ev.segments||[]).filter(seg=>seg.text&&seg.text.trim()&&!publishedSegs.has(seg.id));
-    if(fresh.length){for(const seg of fresh){publishedSegs.add(seg.id);addMsg("deaf",seg.text.trim());speakAloud(seg.text.trim());}}
-    else if(ev.text&&ev.text.trim()&&!(ev.segments||[]).length){addMsg("deaf",ev.text.trim());speakAloud(ev.text.trim());}
+    if(fresh.length){for(const seg of fresh){publishedSegs.add(seg.id);publishDeaf(seg.text.trim());}}
+    else if(ev.text&&ev.text.trim()&&!(ev.segments||[]).length){publishDeaf(ev.text.trim());}
     // No confirm step, ever: words land and are spoken on their own.
     if(!handsFree&&signOn&&mode==="live")sendEvent({type:"slr.start"}); // keep listening
   }
