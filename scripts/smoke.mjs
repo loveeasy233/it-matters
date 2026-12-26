@@ -1,0 +1,97 @@
+import puppeteer from "/home/hatch/workspace/hevy-labs-training-frog/web/node_modules/puppeteer/lib/puppeteer/puppeteer.js";
+import fs from "node:fs";
+const base=process.env.BASE||"http://localhost:8791";
+const shot=n=>new URL("../shots/"+n,import.meta.url).pathname;
+fs.mkdirSync(new URL("../shots",import.meta.url),{recursive:true});
+const browser=await puppeteer.launch({args:["--no-sandbox","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream","--autoplay-policy=no-user-gesture-required"]});
+const page=await browser.newPage();
+await page.setViewport({width:1280,height:900});
+const errors=[];
+page.on("console",m=>{if(m.type()==="error"&&!/503/.test(m.text()))errors.push(m.text());}); // 503 = local no-key fallback, expected
+page.on("pageerror",e=>errors.push(String(e)));
+const checks=[];const ok=(name,cond)=>{checks.push([name,!!cond]);console.log((cond?"PASS":"FAIL")+" "+name);};
+
+await page.goto(base,{waitUntil:"networkidle0"});
+ok("title", (await page.title()).includes("It Matters"));
+ok("welcome: lamp + one big button", await page.$("#lampWelcome svg") && await page.$("#startBtn"));
+ok("welcome: no role config / no mode pill / table hidden",
+  await page.evaluate(()=>!document.getElementById("roleDeaf") && !document.getElementById("modePill")
+    && !document.getElementById("table").classList.contains("on")
+    && !document.getElementById("practice").classList.contains("on")));
+await page.screenshot({path:shot("01-welcome.png")});
+
+// Demo dinner from welcome: table appears, never-mind veil fires
+await page.click("#demoBtn");
+ok("demo opens table screen", await page.$eval("#table",e=>e.classList.contains("on")));
+ok("camera + type form hidden until needed",
+  await page.evaluate(()=>!document.getElementById("camDrawer").classList.contains("show")
+    && !document.getElementById("typeForm").classList.contains("show")));
+await page.waitForFunction(()=>document.querySelectorAll(".msg").length>=5,{timeout:30000});
+await page.waitForFunction(()=>document.getElementById("alertBox").classList.contains("show"),{timeout:30000});
+ok("never-mind veil fires in demo",true);
+ok("lamp alert state", await page.$eval("#lamp",e=>e.className.includes("alert")));
+await new Promise(r=>setTimeout(r,700));
+await page.screenshot({path:shot("02-demo-alert.png")});
+await page.click("#alertOk");
+ok("veil dismisses", await page.$eval("#alertBox",e=>!e.classList.contains("show")));
+await page.waitForFunction(()=>document.body.innerText.includes("That's the demo dinner"),{timeout:40000});
+ok("demo completes",true);
+await page.screenshot({path:shot("03-table.png")});
+
+// Recap veil
+await page.click("#missBtn");
+ok("recap veil shows", await page.$eval("#recapBox",e=>e.classList.contains("show")&&e.innerText.includes("What you missed")));
+await page.click("#recapOk");
+ok("recap dismisses", await page.$eval("#recapBox",e=>!e.classList.contains("show")));
+
+// Type instead (progressive) -> typed never-mind triggers veil
+await page.click("#typeToggle");
+ok("type form reveals on demand", await page.$eval("#typeForm",e=>e.classList.contains("show")));
+await page.type("#typeInput","oh never mind, forget it");
+await page.click('#typeForm button[type=submit]');
+await page.waitForFunction(()=>document.getElementById("alertBox").classList.contains("show"));
+ok("typed never-mind triggers veil",true);
+await page.click("#alertOk");
+
+// Practice turns (demo mode buttons play sample lines)
+await page.evaluate(()=>{const b=document.getElementById("speakBtn");b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));});
+await page.waitForFunction(()=>document.body.innerText.includes("dumpling incident"));
+ok("speak sample line",true);
+await page.click("#signBtn");
+await page.waitForFunction(()=>document.body.innerText.includes("biggest bowl"),{timeout:5000});
+ok("sign sample line + voiced label", await page.evaluate(()=>document.body.innerText.includes("spoken aloud")));
+
+// End dinner -> after-dinner screen with tonight's cards
+await page.click("#endBtn");
+await page.waitForFunction(()=>document.getElementById("practice").classList.contains("on"));
+ok("end dinner opens after-dinner screen",true);
+ok("tonight's practice cards", await page.$$eval(".pcard",els=>els.length>=3));
+await new Promise(r=>setTimeout(r,700));
+await page.screenshot({path:shot("06-after-dinner.png")});
+await page.click("#starterBtn");
+ok("starter cards", await page.$$eval(".pcard",els=>els.length===5));
+await page.evaluate(()=>document.querySelector(".pcard button").click());
+await page.waitForFunction(()=>document.body.innerText.includes("can't sign just now"),{timeout:8000});
+ok("avatar graceful fallback",true);
+await page.click("#backBtn");
+ok("back to table", await page.$eval("#table",e=>e.classList.contains("on")));
+
+// Mobile welcome
+await page.setViewport({width:390,height:844});await page.goto(base,{waitUntil:"networkidle0"});
+await page.screenshot({path:shot("04-mobile.png")});
+ok("mobile welcome renders", await page.$("#startBtn"));
+
+// Live start with fake media + 503 session -> graceful practice fallback, no dead end
+await page.setViewport({width:1280,height:900});await page.goto(base,{waitUntil:"networkidle0"});
+await page.click("#startBtn");
+await page.waitForFunction(()=>document.body.innerText.includes("practice mode"),{timeout:15000});
+ok("live failure falls back gracefully (no dead end)",true);
+ok("turns enabled after fallback", await page.evaluate(()=>!document.getElementById("speakBtn").disabled&&!document.getElementById("signBtn").disabled));
+await page.screenshot({path:shot("05-live-fallback.png")});
+
+ok("console zero errors", errors.length===0);
+if(errors.length)console.log("ERRORS:",errors);
+await browser.close();
+const failed=checks.filter(c=>!c[1]);
+console.log(`\n${checks.length-failed.length}/${checks.length} checks passed`);
+process.exit(failed.length?1:0);
