@@ -12,6 +12,8 @@ page.on("pageerror",e=>errors.push(String(e)));
 const checks=[];const ok=(name,cond)=>{checks.push([name,!!cond]);console.log((cond?"PASS":"FAIL")+" "+name);};
 
 await page.goto(base,{waitUntil:"networkidle0"});
+await page.evaluate(()=>localStorage.removeItem("itm-lang"));
+await page.reload({waitUntil:"networkidle0"});
 ok("title", (await page.title()).includes("It Matters"));
 ok("welcome: lamp + one big button", await page.$("#lampWelcome svg") && await page.$("#startBtn"));
 ok("welcome: no role config / no mode pill / table hidden",
@@ -43,7 +45,7 @@ await new Promise(r=>setTimeout(r,700));
 await page.screenshot({path:shot("02-demo-alert.png")});
 await page.click("#alertOk");
 ok("veil dismisses", await page.$eval("#alertBox",e=>!e.classList.contains("show")));
-await page.waitForFunction(()=>document.body.innerText.includes("That's the demo dinner"),{timeout:40000});
+await page.waitForFunction(()=>document.body.innerText.includes("demo dinner. At a real table"),{timeout:40000});
 ok("demo completes",true);
 await page.screenshot({path:shot("03-table.png")});
 
@@ -114,7 +116,7 @@ await page.screenshot({path:shot("06-after-dinner.png")});
 await page.click("#starterBtn");
 ok("starter cards", await page.$$eval(".pcard",els=>els.length===5));
 await page.evaluate(()=>document.querySelector(".pcard button").click());
-await page.waitForFunction(()=>document.body.innerText.includes("can't sign just now"),{timeout:8000});
+await page.waitForFunction(()=>document.body.innerText.includes("sign just now"),{timeout:8000});
 ok("avatar graceful fallback",true);
 await page.click("#backBtn");
 ok("back to table", await page.$eval("#table",e=>e.classList.contains("on")));
@@ -151,6 +153,30 @@ await page.waitForFunction(()=>document.body.innerText.includes("practice mode")
 ok("live failure falls back gracefully (no dead end)",true);
 ok("turns enabled after fallback", await page.evaluate(()=>!document.getElementById("speakBtn").disabled&&!document.getElementById("signBtn").disabled));
 await page.screenshot({path:shot("05-live-fallback.png")});
+
+
+// Chinese interface: switch, remember, demo lines localized, switch back
+await page.setViewport({width:1280,height:900});await page.goto(base,{waitUntil:"networkidle0"});
+await page.click("#welcome [data-lang-toggle]");
+ok("zh: welcome in Chinese", await page.evaluate(()=>
+  document.body.innerText.includes("拉把椅子坐下")&&document.body.innerText.includes("坐下来吃饭")
+  &&document.body.innerText.includes("别再说")&&localStorage.getItem("itm-lang")==="zh"
+  &&document.documentElement.lang==="zh-CN"));
+await page.screenshot({path:shot("08-welcome-zh.png")});
+await page.reload({waitUntil:"networkidle0"});
+ok("zh: choice remembered after reload", await page.evaluate(()=>
+  document.body.innerText.includes("坐下来吃饭")&&document.querySelector("#welcome [data-lang-toggle]").textContent==="EN"));
+await page.click("#mockBtn");
+await page.waitForFunction(()=>document.body.innerText.includes("两个方向都已经开着了"),{timeout:5000});
+await page.waitForFunction(()=>document.querySelectorAll(".msg.hearing").length>=1&&document.querySelectorAll(".msg.deaf").length>=1,{timeout:8000});
+ok("zh: mock lines + seats localized", await page.evaluate(()=>
+  /声音 \d/.test(document.body.innerText)&&document.body.innerText.includes("已经念给全桌听了")
+  &&document.body.innerText.includes("正在听")));
+await new Promise(r=>setTimeout(r,600));
+await page.screenshot({path:shot("09-table-zh.png")});
+await page.click("#table [data-lang-toggle]");
+ok("en: switch back restores English", await page.evaluate(()=>
+  document.body.innerText.includes("Listening")&&localStorage.getItem("itm-lang")==="en"));
 
 ok("console zero errors", errors.length===0);
 if(errors.length)console.log("ERRORS:",errors);

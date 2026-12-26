@@ -202,6 +202,9 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   .msg{max-width:94%}
   .stream{padding-left:20px;padding-right:20px}
 }
+.langswitch{position:absolute;top:20px;right:22px;z-index:6;border:1px solid rgba(255,180,84,.35);background:rgba(64,40,24,.45);color:var(--soft);border-radius:999px;padding:8px 16px;font-size:14.5px}
+.langswitch:hover{color:var(--ink);border-color:var(--amber)}
+#table .langswitch{position:fixed}
 .voicepick{display:flex;align-items:center;gap:10px;justify-content:center;margin:18px 0 4px;color:var(--soft);font-size:15px}
 .voicepick .vp{display:flex;background:rgba(255,220,180,.08);border:1px solid rgba(255,180,84,.3);border-radius:999px;padding:4px}
 .voicepick button{border:0;background:transparent;color:var(--soft);padding:8px 18px;border-radius:999px;font-size:15px;cursor:pointer}
@@ -214,84 +217,87 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 
 <!-- ============ WELCOME ============ -->
 <main class="screen on" id="welcome">
+  <button type="button" class="langswitch" data-lang-toggle aria-label="切换到中文">中文</button>
   <div class="lamp" id="lampWelcome" aria-hidden="true"><div class="halo"></div>
     <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/><circle cx="44" cy="45" r="3.4" fill="#ff9a86" opacity=".65"/><circle cx="76" cy="45" r="3.4" fill="#ff9a86" opacity=".65"/></svg>
   </div>
   <h1>It Matters</h1>
-  <p class="invite">Pull up a chair. Never &ldquo;never mind&rdquo; again.</p>
-  <p class="welcome-copy">At this table, <b>everyone gets heard</b>. Family speaks, and their words become captions. The Deaf member signs, and the table hears their voice. And nobody gets waved off with <b>&ldquo;never mind.&rdquo;</b></p>
-  <button class="sit" id="startBtn">Sit down to dinner</button>
-  <div class="voicepick" role="group" aria-label="The voice the table hears when you sign">
-    <span>My voice at the table:</span>
+  <p class="invite" data-i18n="invite">Pull up a chair. Never &ldquo;never mind&rdquo; again.</p>
+  <p class="welcome-copy" data-i18n="welcomeCopy">At this table, <b>everyone gets heard</b>. Family speaks, and their words become captions. The Deaf member signs, and the table hears their voice. And nobody gets waved off with <b>&ldquo;never mind.&rdquo;</b></p>
+  <button class="sit" id="startBtn" data-i18n="start">Sit down to dinner</button>
+  <div class="voicepick" role="group" data-i18n-aria="voiceGroupAria" aria-label="The voice the table hears when you sign">
+    <span data-i18n="myVoiceLabel">My voice at the table:</span>
     <span class="vp">
-      <button type="button" id="voiceFemale" aria-pressed="true">Warm &middot; female</button>
-      <button type="button" id="voiceMale" aria-pressed="false">Warm &middot; male</button>
+      <button type="button" id="voiceFemale" aria-pressed="true" data-i18n="voiceFemale">Warm &middot; female</button>
+      <button type="button" id="voiceMale" aria-pressed="false" data-i18n="voiceMale">Warm &middot; male</button>
     </span>
   </div>
   <div class="quiet-links">
-    <button id="demoBtn">Watch a demo dinner first</button>
+    <button id="demoBtn" data-i18n="demo">Watch a demo dinner first</button>
     <span aria-hidden="true">·</span>
-    <button id="mockBtn">Try it without a camera</button>
+    <button id="mockBtn" data-i18n="mock">Try it without a camera</button>
     <span aria-hidden="true">·</span>
-    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;padding:8px 6px;text-underline-offset:5px;text-decoration-color:rgba(255,180,84,.45)">Book a human interpreter</a>
+    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;padding:8px 6px;text-underline-offset:5px;text-decoration-color:rgba(255,180,84,.45)" data-i18n="bookInterpreter">Book a human interpreter</a>
   </div>
   <div id="welcomeNote" role="status"></div>
-  <p class="fineprint"><b style="color:var(--soft)">The lamp helps with tonight&rsquo;s dinner. People matter for everything bigger.</b><br>One device in the middle of the table. Sitting down asks for your camera and microphone, so signing can be read and speech can be captioned. Nothing is recorded or stored.</p>
+  <p class="fineprint" data-i18n="fineprint"><b style="color:var(--soft)">The lamp helps with tonight&rsquo;s dinner. People matter for everything bigger.</b><br>One device in the middle of the table. Sitting down asks for your camera and microphone, so signing can be read and speech can be captioned. Nothing is recorded or stored.</p>
   <details class="about">
-    <summary>Why this table exists</summary>
-    <p><b>90–95% of Deaf children are born to hearing families</b> (Mitchell &amp; Karchmer, 2004), and only about <b>22.9% of families sign regularly at home</b> (Gallaudet Research Institute, 2013–14). So the dinner table is where exclusion happens first: fast talk, flying jokes — and then, &ldquo;never mind, it&rsquo;s not important.&rdquo;</p>
-    <p>It Matters gives the Deaf member the floor: not just captions to watch, but a voice at the table — to interrupt, to tease, to tell the story better than Dad does.</p>
-    <p><b>Honest boundaries.</b> This is AI, clearly labeled, for low-risk family conversation. It supplements — never replaces — qualified human interpreters. For medical, legal, educational, employment or emergency settings, book a certified interpreter, in line with the NAD&rsquo;s 2026 community commitments and the WFD/WASLI 2018 statement on signing avatars. Learning ASL from Deaf teachers and Deaf mentors matters more than any app; the after-dinner practice cards are a doorway, not a destination.</p>
-    <p><b>Who said that?</b> The API captions speech but does not label speakers, so the table tells voices apart by sound — pitch and brightness, clustered on this device. It is rough: similar voices can share a seat, and anyone can tap a seat to name it. Nothing about voices leaves the table.</p>
-    <p>Built with the Sign-Speak IRIS 5 API for the IRIS 5 Hackathon. <span id="usageLine"></span></p>
+    <summary data-i18n="aboutTitle">Why this table exists</summary>
+    <p data-i18n="about1"><b>90–95% of Deaf children are born to hearing families</b> (Mitchell &amp; Karchmer, 2004), and only about <b>22.9% of families sign regularly at home</b> (Gallaudet Research Institute, 2013–14). So the dinner table is where exclusion happens first: fast talk, flying jokes — and then, &ldquo;never mind, it&rsquo;s not important.&rdquo;</p>
+    <p data-i18n="about2">It Matters gives the Deaf member the floor: not just captions to watch, but a voice at the table — to interrupt, to tease, to tell the story better than Dad does.</p>
+    <p data-i18n="about3"><b>Honest boundaries.</b> This is AI, clearly labeled, for low-risk family conversation. It supplements — never replaces — qualified human interpreters. For medical, legal, educational, employment or emergency settings, book a certified interpreter, in line with the NAD&rsquo;s 2026 community commitments and the WFD/WASLI 2018 statement on signing avatars. Learning ASL from Deaf teachers and Deaf mentors matters more than any app; the after-dinner practice cards are a doorway, not a destination.</p>
+    <p data-i18n="about4"><b>Who said that?</b> The API captions speech but does not label speakers, so the table tells voices apart by sound — pitch and brightness, clustered on this device. It is rough: similar voices can share a seat, and anyone can tap a seat to name it. Nothing about voices leaves the table.</p>
+    <p data-i18n="aboutAsl">PLACEHOLDER</p>
+    <p data-i18n="aboutBuilt">Built with the Sign-Speak IRIS 5 API for the IRIS 5 Hackathon. <span id="usageLine"></span></p>
   </details>
 </main>
 
 <!-- ============ TABLE ============ -->
 <main class="screen" id="table">
+  <button type="button" class="langswitch" data-lang-toggle aria-label="切换到中文">中文</button>
   <div class="table-head">
-    <div class="tabletop" aria-label="Seats around the table">
-    <div class="seat-hint" id="seatHint">seats appear as voices arrive</div>
+    <div class="tabletop" data-i18n-aria="seatsAria" aria-label="Seats around the table">
+    <div class="seat-hint" id="seatHint" data-i18n="seatHint">seats appear as voices arrive</div>
     <div id="seatRing"></div>
-    <button type="button" class="seat you" data-seat="You" style="left:50%;bottom:0;transform:translateX(-50%)" aria-label="The Deaf member, head of the table"><i>You</i><span class="nm">head of the table</span></button>
+    <button type="button" class="seat you" data-seat="You" style="left:50%;bottom:0;transform:translateX(-50%)" data-i18n-aria="youSeatAria" aria-label="The Deaf member, head of the table"><i id="youSeatInitial">You</i><span class="nm" data-i18n="headSeat">head of the table</span></button>
     <div class="lamp" id="lamp" aria-hidden="true"><div class="halo"></div>
       <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
     </div>
     </div>
-    <div><div class="name">It Matters</div><div class="where">Voices are told apart by sound — roughly. Tap a seat to give it a name.</div><div class="where" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
+    <div><div class="name">It Matters</div><div class="where" data-i18n="whereVoices">Voices are told apart by sound — roughly. Tap a seat to give it a name.</div><div class="where" data-i18n="whereRules" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
   </div>
 
   <div class="camdrawer" id="camDrawer">
     <div class="camwrap">
-      <video id="cam" autoplay muted playsinline aria-label="Your camera preview"></video>
+      <video id="cam" autoplay muted playsinline data-i18n-aria="camAria" aria-label="Your camera preview"></video>
       <div class="frameguide" aria-hidden="true"></div>
-      <div class="camnote" id="camNote">Head, shoulders and hands in the light — that&rsquo;s all the lamp needs.</div>
+      <div class="camnote" id="camNote" data-i18n="camNote">Head, shoulders and hands in the light — that&rsquo;s all the lamp needs.</div>
     </div>
   </div>
   <div class="queue" id="queueBox" role="status"></div>
 
-  <div class="stream" id="stream" aria-live="polite" aria-label="Conversation at the table">
-    <div class="empty" id="emptyState">The lamp is lit and the food is warm.<br>Speak, or sign — your words will land here,<br>big enough to read across the table.</div>
+  <div class="stream" id="stream" aria-live="polite" data-i18n-aria="streamAria" aria-label="Conversation at the table">
+    <div class="empty" id="emptyState" data-i18n="empty">The lamp is lit and the food is warm.<br>Speak, or sign — your words will land here,<br>big enough to read across the table.</div>
   </div>
 
   <div class="dock"><div class="dock-inner">
-    <div id="statusLine" role="status">The floor belongs to everyone.</div>
+    <div id="statusLine" role="status" data-i18n="statusDefault">The floor belongs to everyone.</div>
     <div class="turns">
       <button class="turn speak active" id="speakBtn" disabled aria-pressed="true">Listening<small>family talks, captions appear — tap to pause</small></button>
       <button class="turn sign active" id="signBtn" disabled aria-pressed="true">Watching for signing<small>just sign — no buttons, the table hears you</small></button>
     </div>
     <form id="typeForm">
-      <label class="sr" for="typeInput">Type instead of speaking</label>
-      <input type="text" id="typeInput" placeholder="Type what you&rsquo;d say…" autocomplete="off">
-      <button class="send" type="submit">Say it</button>
+      <label class="sr" for="typeInput" data-i18n="typeLabel">Type instead of speaking</label>
+      <input type="text" id="typeInput" data-i18n-placeholder="typePlaceholder" placeholder="Type what you’d say…" autocomplete="off">
+      <button class="send" type="submit" data-i18n="sayIt">Say it</button>
     </form>
     <div class="dock-links">
-      <button id="missBtn">What did I miss?</button>
-      <button id="toastBtn">Raise a toast</button>
-      <button id="fontBtn" aria-label="Caption size">Bigger captions</button>
-      <button id="typeToggle" aria-expanded="false">Type instead</button>
+      <button id="missBtn" data-i18n="miss">What did I miss?</button>
+      <button id="toastBtn" data-i18n="toast">Raise a toast</button>
+      <button id="fontBtn" data-i18n-aria="captionSizeAria" aria-label="Caption size">Bigger captions</button>
+      <button id="typeToggle" aria-expanded="false" data-i18n="typeInstead">Type instead</button>
       <button id="voiceBtn">My voice: female</button>
-      <button id="endBtn">End dinner</button>
+      <button id="endBtn" data-i18n="endDinner">End dinner</button>
     </div>
   </div></div>
 </main>
@@ -301,15 +307,15 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   <div class="lamp dim" id="lampPractice" aria-hidden="true"><div class="halo"></div>
     <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
   </div>
-  <h2>After dinner</h2>
-  <p class="lede">Five quiet minutes with tonight&rsquo;s sentences, signed for you to learn. Next gathering: a little less tool, a little more family.</p>
+  <h2 data-i18n="afterDinner">After dinner</h2>
+  <p class="lede" data-i18n="practiceLede">Five quiet minutes with tonight&rsquo;s sentences, signed for you to learn. Next gathering: a little less tool, a little more family.</p>
   <div class="practice-list" id="practiceList"></div>
   <div class="practice-links">
-    <button id="starterBtn">Show me a few starter sentences</button>
+    <button id="starterBtn" data-i18n="starter">Show me a few starter sentences</button>
     <span aria-hidden="true">·</span>
-    <button id="backBtn">Back to the table</button>
+    <button id="backBtn" data-i18n="backTable">Back to the table</button>
     <span aria-hidden="true">·</span>
-    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;text-underline-offset:5px">When every word matters: book a human interpreter</a>
+    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;text-underline-offset:5px" data-i18n="bookInterpreterLong">When every word matters: book a human interpreter</a>
   </div>
 </main>
 
@@ -319,18 +325,18 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <div class="lamp alert" aria-hidden="true"><div class="halo"></div>
       <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
     </div>
-    <h2 id="alertTitle">It matters.</h2>
-    <p id="alertText">Someone just said &ldquo;never mind.&rdquo; At this table, we say it again — slower, facing each other.</p>
-    <button class="sit" id="alertOk">You&rsquo;re right — say it again</button>
+    <h2 id="alertTitle" data-i18n="alertTitle">It matters.</h2>
+    <p id="alertText" data-i18n="alertDefault">Someone just said &ldquo;never mind.&rdquo; At this table, we say it again — slower, facing each other.</p>
+    <button class="sit" id="alertOk" data-i18n="alertOk">You&rsquo;re right — say it again</button>
   </div>
 </div>
 
 <!-- ============ RECAP VEIL ============ -->
 <div class="veil" id="recapBox" role="dialog" aria-labelledby="recapTitle">
   <div class="veil-card">
-    <h2 id="recapTitle">What you missed</h2>
+    <h2 id="recapTitle" data-i18n="recapTitle">What you missed</h2>
     <div class="recap-list" id="recapList"></div>
-    <button class="sit" id="recapOk">Caught up — back to dinner</button>
+    <button class="sit" id="recapOk" data-i18n="recapOk">Caught up — back to dinner</button>
   </div>
 </div>
 
@@ -338,6 +344,218 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 "use strict";
 const $=id=>document.getElementById(id);
 const stream=$("stream"),lamp=$("lamp"),statusLine=$("statusLine");
+/* ---------- language: English / 中文 ----------
+   The interface speaks both. The signing itself is ASL (American Sign
+   Language) and recognition comes back in English — switching the
+   interface to Chinese does not turn this into Chinese Sign Language,
+   and the About text says so plainly. Family captions show whatever
+   language was actually spoken. */
+const I18N={
+en:{
+ title:"It Matters — pull up a chair",
+ meta:"A family dinner table where everyone gets heard. Family speaks and it becomes captions; the Deaf member signs in ASL and the table hears their voice. Nobody gets waved off with “never mind.”",
+ invite:"Pull up a chair. Never “never mind” again.",
+ welcomeCopy:"At this table, <b>everyone gets heard</b>. Family speaks, and their words become captions. The Deaf member signs, and the table hears their voice. And nobody gets waved off with <b>“never mind.”</b>",
+ start:"Sit down to dinner", lighting:"Lighting the lamp…",
+ voiceGroupAria:"The voice the table hears when you sign", myVoiceLabel:"My voice at the table:",
+ voiceFemale:"Warm · female", voiceMale:"Warm · male", myVoiceFemale:"My voice: female", myVoiceMale:"My voice: male",
+ demo:"Watch a demo dinner first", mock:"Try it without a camera", bookInterpreter:"Book a human interpreter",
+ fineprint:"<b style=\"color:var(--soft)\">The lamp helps with tonight’s dinner. People matter for everything bigger.</b><br>One device in the middle of the table. Sitting down asks for your camera and microphone, so signing can be read and speech can be captioned. Nothing is recorded or stored.",
+ aboutTitle:"Why this table exists",
+ about1:"<b>90–95% of Deaf children are born to hearing families</b> (Mitchell &amp; Karchmer, 2004), and only about <b>22.9% of families sign regularly at home</b> (Gallaudet Research Institute, 2013–14). So the dinner table is where exclusion happens first: fast talk, flying jokes — and then, “never mind, it’s not important.”",
+ about2:"It Matters gives the Deaf member the floor: not just captions to watch, but a voice at the table — to interrupt, to tease, to tell the story better than Dad does.",
+ about3:"<b>Honest boundaries.</b> This is AI, clearly labeled, for low-risk family conversation. It supplements — never replaces — qualified human interpreters. For medical, legal, educational, employment or emergency settings, book a certified interpreter, in line with the NAD’s 2026 community commitments and the WFD/WASLI 2018 statement on signing avatars. Learning ASL from Deaf teachers and Deaf mentors matters more than any app; the after-dinner practice cards are a doorway, not a destination.",
+ about4:"<b>Who said that?</b> The API captions speech but does not label speakers, so the table tells voices apart by sound — pitch and brightness, clustered on this device. It is rough: similar voices can share a seat, and anyone can tap a seat to name it. Nothing about voices leaves the table.",
+ aboutAsl:"<b>Which sign language?</b> ASL — American Sign Language. Signing is recognized as English text and spoken aloud in English. The Chinese interface is only the interface: it does not support Chinese Sign Language, and family captions simply show whatever language was spoken.",
+ aboutBuilt:"Built with the Sign-Speak IRIS 5 API for the IRIS 5 Hackathon. ",
+ seatsAria:"Seats around the table", seatHint:"seats appear as voices arrive",
+ youSeatAria:"The Deaf member, head of the table", youInitial:"You", headSeat:"head of the table",
+ whereVoices:"Voices are told apart by sound — roughly. Tap a seat to give it a name.",
+ whereRules:"One voice at a time · Face each other · Never “never mind”",
+ camAria:"Your camera preview", camNote:"Head, shoulders and hands in the light — that’s all the lamp needs.",
+ streamAria:"Conversation at the table",
+ empty:"The lamp is lit and the food is warm.<br>Speak, or sign — your words will land here,<br>big enough to read across the table.",
+ statusDefault:"The floor belongs to everyone.",
+ typeLabel:"Type instead of speaking", typePlaceholder:"Type what you’d say…", sayIt:"Say it",
+ miss:"What did I miss?", toast:"Raise a toast", captionSizeAria:"Caption size",
+ biggerCaptions:"Bigger captions", biggestCaptions:"Caption size: biggest",
+ typeInstead:"Type instead", endDinner:"End dinner",
+ afterDinner:"After dinner",
+ practiceLede:"Five quiet minutes with tonight’s sentences, signed for you to learn. Next gathering: a little less tool, a little more family.",
+ starter:"Show me a few starter sentences", backTable:"Back to the table",
+ bookInterpreterLong:"When every word matters: book a human interpreter",
+ alertTitle:"It matters.",
+ alertDefault:"Someone just said “never mind.” At this table, we say it again — slower, facing each other.",
+ alertOk:"You’re right — say it again",
+ recapTitle:"What you missed", recapOk:"Caught up — back to dinner",
+ voiceSeat:"Voice {n}", seatTapAria:"{name} — tap to name this voice", seatPrompt:"Who is this voice? Give the seat a name:",
+ typed:"Typed", signed:"Signed", family:"Family", voiced:"spoken aloud for the table",
+ correctTitle:"Tap to correct this line", correctPrompt:"Fix your line — your words, your call:",
+ laughed:"the table laughed — that one landed",
+ alertSaid:"Someone just said “{text}”<br>At this table, we say it again — slower, facing each other. The joke, the story, the small thing: it all counts.",
+ alertThanks:"Thank you. Saying it again is the whole point.",
+ idleDim:"The lamp is dimming to save the table’s session. Press a button whenever you’re ready to keep going.",
+ demoDone:"That’s the demo dinner. At a real table, those lines come from your family’s voices — and real signing, both at once, no buttons to press.",
+ demoDoneStatus:"Your turn, whenever you’re ready.",
+ demoStatus:"A demo dinner — just watch the lamp.",
+ demoIntro:"Sunday dinner. Watch what happens when someone says “never mind.”",
+ mockStatus:"No camera tonight — the buttons will play along.",
+ mockIntro:"Both directions are already on — family captions and signing, at the same time. Nobody presses anything to take a turn.",
+ camFail:"The lamp couldn’t reach your camera or microphone. That’s alright — <b>try it without a camera</b> below, or allow access and sit down again.",
+ findingSeat:"Finding your seat…",
+ liveDownStatus:"The live table isn’t reachable tonight — practice table instead.",
+ liveDown:"The signing table couldn’t open just now, so dinner carries on in practice mode. Every button still works; live signing joins when the connection does.",
+ hiccupStatus:"A connection hiccup — practice table instead.",
+ hiccup:"The connection stumbled, so dinner carries on in practice mode. Nothing is lost; try sitting down again in a moment.",
+ almostThere:"Almost there — pulling up your chair…",
+ catchingUp:"↩ catching up — that was for: “{text}”",
+ queue:"One moment — the signing table is full, and you’re {place}.<br>Family can keep talking and typing meanwhile. Signing opens the second a seat frees up.",
+ queuePlace:"number {n} in line", queueInLine:"in line", waitingSeat:"Waiting for a seat…",
+ seatedStatus:"You’re seated. Just talk, just sign — both at once.",
+ seated:"You’re seated. Family can talk and the Deaf member can sign at the same time — nobody presses anything to take a turn.",
+ signingStatus:"Signing — the lamp leans in.",
+ holdOn:"Hold on — signing at the table. Eyes this way.",
+ usage:"Session usage so far: {n} recognized seconds.",
+ snag:"The table hit a snag. Practice mode keeps dinner going; live mode can be restarted from the door.",
+ snagStatus:"Practice table — dinner carries on.",
+ sessionEnded:"The session ended. The lamp stays warm.",
+ dinnerOver:"Dinner’s over. The lamp stays warm.",
+ listening:"Listening<small>family talks, captions appear — tap to pause</small>",
+ paused:"Paused<small>tap when the family wants captions again</small>",
+ listeningStatus:"Listening — the lamp is low so signing can shine.",
+ pausedStatus:"Paused. The table can just eat for a bit.",
+ watching:"Watching for signing<small>just sign — no buttons, the table hears you</small>",
+ signPaused:"Signing paused<small>tap when the table should watch again</small>",
+ watchingStatus:"Watching for signing — just sign, whenever.",
+ signPausedStatus:"Signing paused. The lamp still listens to the family.",
+ toastMsg:"A toast — glasses up, eyes on each other. To everyone being in the conversation.",
+ toastStatus:"To family — all of it, all of us.",
+ recapAsked:"Someone asked you", recapJustNow:"Just now", recapLaughs:"The laughs",
+ recapFlagged:"{n} line{s} almost got “never mind”-ed tonight. It mattered — and it got said again.",
+ recapEmpty:"Nothing yet — the table is still quiet.<br>The first joke will land here.",
+ practiceHint:"Watch it signed, then try it yourself.", watchAsl:"Watch in ASL", signingNow:"Signing…", watchAgain:"Watch again",
+ avatarFail:"The avatar can’t sign just now — at a live table this plays the sentence in ASL. Say the words out loud meanwhile; hands learn by doing.",
+},
+zh:{
+ title:"It Matters — 拉把椅子，坐下吃饭",
+ meta:"一张让每个人都被听见的家庭餐桌。家人说话变成字幕；聋人家人用美国手语（ASL）表达，全桌听见他的声音。谁也不许用一句“算了，不重要”把人打发掉。",
+ invite:"拉把椅子坐下。别再说“算了，不重要”。",
+ welcomeCopy:"在这张桌子上，<b>每个人都算数</b>。家人说话，话变成字幕；聋人家人打手语，全桌听见他的声音。谁也不许用一句<b>“算了，不重要”</b>把人晾在一边。",
+ start:"坐下来吃饭", lighting:"正在点灯…",
+ voiceGroupAria:"你打手语时，全桌听到的声音", myVoiceLabel:"我在桌上的声音：",
+ voiceFemale:"温暖 · 女声", voiceMale:"温暖 · 男声", myVoiceFemale:"我的声音：女声", myVoiceMale:"我的声音：男声",
+ demo:"先看一顿演示晚餐", mock:"不用摄像头，先试试", bookInterpreter:"预约真人手语翻译",
+ fineprint:"<b style=\"color:var(--soft)\">这盏灯陪你吃今晚这顿饭。更大的事，还是要靠人。</b><br>一台设备放在桌子中间。坐下时会请求摄像头和麦克风，这样才能读手语、给说话上字幕。什么都不录、什么都不存。",
+ aboutTitle:"为什么有这张桌子",
+ about1:"<b>90–95% 的聋童出生在听人家庭</b>（Mitchell &amp; Karchmer，2004），而在家经常打手语的家庭只有约 <b>22.9%</b>（Gallaudet 研究所，2013–14）。所以餐桌是最先被落下的地方：话说得飞快，笑话一个接一个——然后一句“算了，不重要”。",
+ about2:"It Matters 把话筒递给聋人家人：不只是看字幕，而是在桌上有自己的声音——能插话、能打趣、能把故事讲得比爸爸还好。",
+ about3:"<b>把边界说清楚。</b>这是 AI，明明白白标着，只陪低风险的家庭聊天。它是补充，永远代替不了合格的真人翻译。看病、法律、教育、工作、紧急情况，请预约持证翻译——这与 NAD 2026 年的社区承诺、WFD/WASLI 2018 年关于手语虚拟人的声明一致。跟聋人老师、聋人导师学手语，比任何 App 都重要；饭后练习卡只是一扇门，不是终点。",
+ about4:"<b>刚才是谁说的？</b>接口能给语音上字幕，但不标注说话人，所以桌子靠声音分人——音高和明亮度，在这台设备上聚类。分得粗：声音相近的家人可能共用一个座位，点一下座位就能给它起名字。声音的任何信息都不会离开这张桌子。",
+ aboutAsl:"<b>是哪种手语？</b>ASL，美国手语。手语会被识别成英文文字，再用英文播出来。中文界面只是界面：它不支持中国手语；家人说话的字幕，就是实际说的那种语言。",
+ aboutBuilt:"用 Sign-Speak IRIS 5 接口为 IRIS 5 黑客松而作。",
+ seatsAria:"桌边的座位", seatHint:"座位会随着声音一个个出现",
+ youSeatAria:"聋人家人，坐在主位", youInitial:"你", headSeat:"主位",
+ whereVoices:"靠声音分人，分得粗。点一下座位，给它起个名字。",
+ whereRules:"一次一个人说话 · 面对面 · 别说“算了，不重要”",
+ camAria:"你的摄像头画面", camNote:"头、肩膀和手都在光里——灯只需要这些。",
+ streamAria:"桌上的对话",
+ empty:"灯亮着，饭还热着。<br>说话，或者打手语——你的话会落在这里，<br>大到隔着桌子也看得清。",
+ statusDefault:"话筒属于每一个人。",
+ typeLabel:"打字代替说话", typePlaceholder:"把想说的话打出来…", sayIt:"说出来",
+ miss:"我错过了什么？", toast:"举杯", captionSizeAria:"字幕大小",
+ biggerCaptions:"字幕再大一点", biggestCaptions:"字幕：最大了",
+ typeInstead:"打字说", endDinner:"吃完了",
+ afterDinner:"饭后",
+ practiceLede:"花五分钟安安静静，看看今晚说过的话是怎么打出来的。下次聚会：少一点工具，多一点家人。",
+ starter:"给我看几句入门的话", backTable:"回到桌边",
+ bookInterpreterLong:"每个字都重要的时候：预约真人翻译",
+ alertTitle:"这很重要。",
+ alertDefault:"有人刚说了“算了，不重要”。在这张桌子上，我们再说一遍——慢一点，面对面。",
+ alertOk:"你说得对——再说一遍",
+ recapTitle:"你错过的那些话", recapOk:"跟上了——回去吃饭",
+ voiceSeat:"声音 {n}", seatTapAria:"{name}——点一下给这个声音起名字", seatPrompt:"这是谁的声音？给这个座位起个名字：",
+ typed:"打字", signed:"手语", family:"家人", voiced:"已经念给全桌听了",
+ correctTitle:"点一下，改这句话", correctPrompt:"改你的话——你的话，你说了算：",
+ laughed:"全桌都笑了——这一句，落地了",
+ alertSaid:"有人刚说：“{text}”<br>在这张桌子上，我们再说一遍——慢一点，面对面。笑话、故事、小事，都算数。",
+ alertThanks:"谢谢。再说一遍，就是这张桌子的全部意义。",
+ idleDim:"灯先暗下来，省着这桌的会话。想继续的时候，按一下按钮就好。",
+ demoDone:"演示晚餐就到这里。真到了桌边，这些话来自家人的声音——和真正的手语，两边同时，不用按任何按钮。",
+ demoDoneStatus:"轮到你了，什么时候都可以。",
+ demoStatus:"一顿演示晚餐——看着灯就好。",
+ demoIntro:"周日晚餐。看看有人说“算了，不重要”的时候，会发生什么。",
+ mockStatus:"今晚不用摄像头——按钮会陪你演。",
+ mockIntro:"两个方向都已经开着了——家人字幕和手语，同时进行。谁都不用按按钮抢话。",
+ camFail:"灯没够着你的摄像头或麦克风。没关系——<b>先不用摄像头试试</b>，或者允许访问，再坐下来。",
+ findingSeat:"正在找你的座位…",
+ liveDownStatus:"今晚连不上真桌子——先用练习桌。",
+ liveDown:"手语桌子刚才没打开，晚餐先在练习模式继续。每个按钮都能用；连接回来，真手语就加入。",
+ hiccupStatus:"连接打了个嗝——先用练习桌。",
+ hiccup:"连接刚才绊了一下，晚餐先在练习模式继续。什么都没丢；过一会儿再坐下试试。",
+ almostThere:"快好了——正在给你拉椅子…",
+ catchingUp:"↩ 补上刚才那句——是回这一句的：“{text}”",
+ queue:"稍等一下——手语桌满了，你{place}。<br>家人可以先说话、打字。座位一空，手语马上打开。",
+ queuePlace:"排在第 {n} 位", queueInLine:"在排队", waitingSeat:"正在等座位…",
+ seatedStatus:"坐好了。说话就行，打手语就行——两边同时。",
+ seated:"坐好了。家人说话、聋人家人打手语，可以同时进行——谁都不用按按钮抢话。",
+ signingStatus:"正在打手语——灯凑近了听。",
+ holdOn:"等一下——桌上有人在打手语。眼睛看过来。",
+ usage:"本次会话已用：识别 {n} 秒。",
+ snag:"桌子出了点小状况。练习模式让晚餐继续；真模式可以从门口重新开始。",
+ snagStatus:"练习桌——晚餐继续。",
+ sessionEnded:"会话结束了。灯还暖着。",
+ dinnerOver:"吃完了。灯还暖着。",
+ listening:"正在听<small>家人说话，字幕出现——点一下暂停</small>",
+ paused:"暂停了<small>家人想看字幕时，再点一下</small>",
+ listeningStatus:"正在听——灯放低一点，让手语亮起来。",
+ pausedStatus:"暂停了。桌上先安安静静吃一会儿。",
+ watching:"正在看手语<small>直接打就行——不用按钮，全桌听得见你</small>",
+ signPaused:"手语暂停了<small>想让桌子再看的时候，点一下</small>",
+ watchingStatus:"正在看手语——随时打。",
+ signPausedStatus:"手语暂停了。灯还听着家人说话。",
+ toastMsg:"举杯——杯子举高，眼睛看着彼此。为每个人都在这场对话里。",
+ toastStatus:"为家人——全部的家人，全部的我们。",
+ recapAsked:"有人问你", recapJustNow:"刚刚", recapLaughs:"笑声",
+ recapFlagged:"今晚有 {n} 句话差点被“算了，不重要”带过去。它们重要——而且都重新说了一遍。",
+ recapEmpty:"还没有——桌子还安静着。<br>第一个笑话会落在这里。",
+ practiceHint:"看它怎么打，然后自己试试。", watchAsl:"看 ASL 怎么打", signingNow:"正在打…", watchAgain:"再看一遍",
+ avatarFail:"虚拟人现在打不出来——在真桌子上，这里会把这句话用 ASL 打出来。先把话念出声吧；手是练出来的。",
+}};
+let lang=localStorage.getItem("itm-lang")||((navigator.language||"en").toLowerCase().startsWith("zh")?"zh":"en");
+if(lang!=="zh"&&lang!=="en")lang="en";
+function t(key,vars){let s=(I18N[lang]&&I18N[lang][key])||I18N.en[key]||key;
+  if(vars)for(const k in vars)s=s.split("{"+k+"}").join(vars[k]);return s;}
+let statusKey="statusDefault",statusVars=null;
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.title=t("title");
+  document.querySelector('meta[name="description"]')?.setAttribute("content",t("meta"));
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.innerHTML=t(el.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.setAttribute("placeholder",t(el.dataset.i18nPlaceholder)));
+  document.querySelectorAll("[data-lang-toggle]").forEach(b=>{
+    b.textContent=lang==="zh"?"EN":"中文";
+    b.setAttribute("aria-label",lang==="zh"?"Switch to English":"切换到中文");});
+  $("youSeatInitial").textContent=t("youInitial");
+  for(const sp of speakers){
+    if(!sp.customName){sp.name=t("voiceSeat",{n:sp.n});sp.el.querySelector(".nm").textContent=sp.name;
+      document.querySelectorAll(`.msg[data-spk="${sp.id}"] .who .nm`).forEach(x=>x.textContent=sp.name);}
+    sp.el.setAttribute("aria-label",t("seatTapAria",{name:sp.name}));}
+  document.querySelectorAll(".msg .voiced[data-kind=voiced]").forEach(el=>el.textContent=t("voiced"));
+  document.querySelectorAll(".msg .voiced[data-kind=laughed]").forEach(el=>el.textContent=t("laughed"));
+  document.querySelectorAll(".msg.deaf").forEach(el=>{el.title=t("correctTitle");
+    const nm=el.querySelector(".who .nm");if(nm)nm.textContent=t("signed");});
+  document.querySelectorAll(".msg.hearing:not([data-spk]) .who .nm").forEach(el=>el.textContent=t("typed"));
+  if(typeof renderVoice==="function")renderVoice();
+  if(typeof renderMic==="function")renderMic();
+  if(typeof renderSign==="function")renderSign();
+  if(typeof renderFont==="function")renderFont();
+  if(statusKey)statusLine.textContent=t(statusKey,statusVars);
+}
+function setLang(l){lang=l;localStorage.setItem("itm-lang",l);applyLang();}
+document.querySelectorAll("[data-lang-toggle]").forEach(b=>
+  b.addEventListener("click",()=>setLang(lang==="zh"?"en":"zh")));
+
 let mode="idle"; // idle | live | mock | demo
 let history=[]; // {who:'hearing'|'deaf'|'system', text, flagged, el}
 let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null,handsFree=false;
@@ -370,15 +588,15 @@ function assignSpeaker(feat){
 }
 function createSpeaker(feat){
   const n=speakers.length+1;
-  const sp={id:"v"+n,name:"Voice "+n,color:VOICE_COLORS[(n-1)%VOICE_COLORS.length],feat:{...feat},lines:0};
+  const sp={id:"v"+n,n,name:t("voiceSeat",{n}),color:VOICE_COLORS[(n-1)%VOICE_COLORS.length],feat:{...feat},lines:0};
   const el=document.createElement("button");el.type="button";el.className="seat";
   el.dataset.seat=sp.id;el.style.setProperty("--seatc",sp.color);
   Object.assign(el.style,SEAT_SPOTS[speakers.length]);
-  el.setAttribute("aria-label",sp.name+" — tap to name this voice");
+  el.setAttribute("aria-label",t("seatTapAria",{name:sp.name}));
   el.innerHTML=`<i>${n}</i><span class="nm">${esc(sp.name)}</span>`;
   el.addEventListener("click",()=>{
-    const nm=prompt("Who is this voice? Give the seat a name:",sp.name.startsWith("Voice ")?"":sp.name);
-    if(nm&&nm.trim()){sp.name=nm.trim().slice(0,24);el.querySelector(".nm").textContent=sp.name;
+    const nm=prompt(t("seatPrompt"),sp.customName?sp.name:"");
+    if(nm&&nm.trim()){sp.customName=true;sp.name=nm.trim().slice(0,24);el.querySelector(".nm").textContent=sp.name;
       el.querySelector("i").textContent=sp.name[0].toUpperCase();
       document.querySelectorAll(`.msg[data-spk="${sp.id}"] .who .nm`).forEach(x=>x.textContent=sp.name);}
   });
@@ -432,7 +650,7 @@ function currentVoiceFeat(windowMs=6000){
   return{f0:med(recent.map(x=>x.f0)),cent:med(recent.map(x=>x.cent))};
 }
 function celebrate(){lamp.classList.add("celebrate");setTimeout(()=>lamp.classList.remove("celebrate"),1700);}
-const NEVER=[/\bnever\s*mind\b/i,/\bnot important\b/i,/\bi'?ll tell you later\b/i,/\bforget it\b/i,/\bdoesn'?t matter\b/i];
+const NEVER=[/\bnever\s*mind\b/i,/\bnot important\b/i,/\bi'?ll tell you later\b/i,/\bforget it\b/i,/\bdoesn'?t matter\b/i,/(算了|没事|没关系)[，,、\s]*(不重要|没什么|别管了)/,/不重要[，。！!]?$/,/以后再(跟你)?说/,/别管了/];
 
 function showScreen(name){
   for(const id of["welcome","table","practice"])$(id).classList.toggle("on",id===name);
@@ -440,7 +658,8 @@ function showScreen(name){
 }
 function setLamp(state){lamp.className="lamp"+(state?" "+state:"");}
 function refreshLamp(){if($("alertBox").classList.contains("show"))return;setLamp(signing?"bright":hearingActive?"soft":"");}
-function setStatus(s){statusLine.textContent=s;}
+function setStatus(s,key,vars){statusKey=key||null;statusVars=vars||null;statusLine.textContent=s;}
+function setStatusKey(key,vars){setStatus(t(key,vars),key,vars);}
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function enableTurns(on){$("speakBtn").disabled=!on;$("signBtn").disabled=!on;}
 function scrollToLatest(){requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}));}
@@ -454,38 +673,38 @@ function addMsg(who,text,opts={}){
   if(who==="hearing"&&opts.typed!==true){sp=assignSpeaker(opts.voice||currentVoiceFeat());lastSpeaker=sp;sp.lines++;}
   if(sp){div.dataset.spk=sp.id;div.style.setProperty("--spk",sp.color);}
   if(who==="deaf")div.style.setProperty("--spk","#9fd8c9");
-  const whoLabel=who==="hearing"?(sp?sp.name:"Typed"):who==="deaf"?"Signed":"";
-  div.innerHTML=(whoLabel?`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${esc(whoLabel)}</span></span>`:"")+(who==="system"?`<span class="txt">${esc(text)}</span>`:`<span class="bubble"><span class="txt">${esc(text)}</span></span>`)+(who==="deaf"&&opts.voiced!==false?`<span class="voiced">spoken aloud for the table</span>`:"");
-  if(who==="deaf"){div.title="Tap to correct this line";div.style.cursor="pointer";div.addEventListener("click",()=>{
-    const fixed=prompt("Fix your line — your words, your call:",text);
-    if(fixed&&fixed.trim()){div.querySelector(".txt").textContent=fixed.trim();const h=history.find(x=>x.el===div);if(h)h.text=fixed.trim();speakAloud(fixed.trim());}
+  const whoLabel=who==="hearing"?(sp?sp.name:t("typed")):who==="deaf"?t("signed"):"";
+  div.innerHTML=(whoLabel?`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${esc(whoLabel)}</span></span>`:"")+(who==="system"?`<span class="txt">${esc(text)}</span>`:`<span class="bubble"><span class="txt">${esc(text)}</span></span>`)+(who==="deaf"&&opts.voiced!==false?`<span class="voiced" data-kind="voiced">${t("voiced")}</span>`:"");
+  if(who==="deaf"){div.title=t("correctTitle");div.style.cursor="pointer";div.addEventListener("click",()=>{
+    const fixed=prompt(t("correctPrompt"),text);
+    if(fixed&&fixed.trim()){div.querySelector(".txt").textContent=fixed.trim();const h=history.find(x=>x.el===div);if(h){h.text=fixed.trim();h.practice=fixed.trim();}speakAloud(fixed.trim());}
   });}
   stream.appendChild(div);scrollToLatest();
   if(who==="deaf"){lightSeat("You");lastDeafAt=Date.now();}
   else if(who==="hearing"){
     if(sp)lightSeat(sp.id);
     // The whole table laughing right after the Deaf member's line: mark it.
-    if(/\bha+\b|funny|hilarious/i.test(text)&&Date.now()-lastDeafAt<25000){
+    if(/\bha+\b|funny|hilarious|哈哈|好笑|笑死/i.test(text)&&Date.now()-lastDeafAt<25000){
       celebrate();div.classList.add("laugh");
-      const tag=document.createElement("span");tag.className="voiced";tag.textContent="the table laughed — that one landed";
+      const tag=document.createElement("span");tag.className="voiced";tag.dataset.kind="laughed";tag.textContent=t("laughed");
       div.appendChild(tag);history.length&&0;
     }
   }
   if(who==="deaf"){signing=true;refreshLamp();setTimeout(()=>{signing=false;refreshLamp();},4200);}else if(who==="hearing"&&!signing)setLamp("soft");
-  history.push({who,text,flagged,el:div,at:Date.now(),speaker:sp?sp.name:null});
+  history.push({who,text,flagged,el:div,at:Date.now(),speaker:sp?sp.name:null,practice:opts.practice||text});
   if(flagged)neverMindAlert(text);
   armIdle();
   return div;
 }
 function neverMindAlert(text){
   setLamp("alert");
-  $("alertText").innerHTML=`Someone just said &ldquo;${esc(text)}&rdquo;<br>At this table, we say it again — slower, facing each other. The joke, the story, the small thing: it all counts.`;
+  $("alertText").innerHTML=t("alertSaid",{text:esc(text)});
   $("alertBox").classList.add("show");
   $("alertOk").focus();
 }
 $("alertOk").addEventListener("click",()=>{
   $("alertBox").classList.remove("show");setLamp("");
-  addMsg("system","Thank you. Saying it again is the whole point.");
+  addMsg("system",t("alertThanks"));
 });
 
 /* --- the Deaf member's voice, with as little waiting as possible ---
@@ -502,7 +721,7 @@ let myVoice=localStorage.getItem("itm-voice")==="default-male"?"default-male":"d
 function renderVoice(){
   $("voiceFemale").setAttribute("aria-pressed",String(myVoice==="default-female"));
   $("voiceMale").setAttribute("aria-pressed",String(myVoice==="default-male"));
-  $("voiceBtn").textContent="My voice: "+(myVoice==="default-male"?"male":"female");
+  $("voiceBtn").textContent=t(myVoice==="default-male"?"myVoiceMale":"myVoiceFemale");
 }
 function setVoice(v){myVoice=v;localStorage.setItem("itm-voice",v);renderVoice();warmVoice();}
 $("voiceFemale").addEventListener("click",()=>setVoice("default-female"));
@@ -542,31 +761,32 @@ function speakAloud(text){
 function armIdle(){
   clearTimeout(idleTimer);
   if(mode!=="live")return;
-  idleTimer=setTimeout(()=>{addMsg("system","The lamp is dimming to save the table's session. Press a button whenever you're ready to keep going.");hangup(true);},90000);
+  idleTimer=setTimeout(()=>{addMsg("system",t("idleDim"));hangup(true);},90000);
 }
 
 /* ---------- demo / practice (no camera needed) ---------- */
 const V_LOW={f0:112,cent:.34},V_MID={f0:178,cent:.52},V_HIGH={f0:246,cent:.68};
 const SCRIPT=[
- ["hearing","Okay everyone, before we eat — the soup recipe finally worked this time.",V_MID],
- ["deaf","I can smell it from here. Save me the biggest bowl."],
- ["hearing","And your cousin got the job in Chicago! She starts in March.",V_HIGH],
- ["hearing","Wait, tell the one about the airport — oh, never mind, it's not important.",V_LOW],
- ["hearing","Sorry. You're right. At the airport, someone tried to board with a bag of frozen dumplings. Security had questions.",V_LOW],
- ["deaf","Frozen dumplings. A family heirloom at this point."],
- ["hearing","Ha! Okay, who wants seconds?",V_HIGH],
- ["deaf","Me. And next Sunday, my place. I'm cooking."],
+ ["hearing","Okay everyone, before we eat — the soup recipe finally worked this time.",V_MID,"好了大家，开吃之前先说一句——这次的汤，方子终于对了。"],
+ ["deaf","I can smell it from here. Save me the biggest bowl.",null,"我在这儿都闻见了。给我留最大那碗。"],
+ ["hearing","And your cousin got the job in Chicago! She starts in March.",V_HIGH,"还有，你表姐拿到芝加哥的工作了！三月就入职。"],
+ ["hearing","Wait, tell the one about the airport — oh, never mind, it's not important.",V_LOW,"等等，讲讲机场那个——哦，算了，不重要。"],
+ ["hearing","Sorry. You're right. At the airport, someone tried to board with a bag of frozen dumplings. Security had questions.",V_LOW,"对不起，你说得对。机场里有人想带着一袋冻饺子登机，安检有话要问。"],
+ ["deaf","Frozen dumplings. A family heirloom at this point.",null,"冻饺子。都快成传家宝了。"],
+ ["hearing","Ha! Okay, who wants seconds?",V_HIGH,"哈哈！好了，谁还要再来一碗？"],
+ ["deaf","Me. And next Sunday, my place. I'm cooking.",null,"我。下周日去我家，我做饭。"],
 ];
 function runScript(){
   // Both directions at once, like a real table: family captions and signed
   // lines land in the same stream, sometimes in the same breath.
   let i=0;enableTurns(true);
   const step=()=>{
-    if(i>=SCRIPT.length){addMsg("system","That's the demo dinner. At a real table, those lines come from your family's voices — and real signing, both at once, no buttons to press.");setLamp("");setStatus("Your turn, whenever you're ready.");return;}
-    const[who,text,voice]=SCRIPT[i++];
+    if(i>=SCRIPT.length){addMsg("system",t("demoDone"));setLamp("");setStatusKey("demoDoneStatus");return;}
+    const[who,en,voice,zh]=SCRIPT[i++];
+    const text=lang==="zh"?zh:en;
     if(who==="deaf"){signing=true;refreshLamp();}
-    addMsg(who,text,{voice});
-    if(who==="deaf")speakAloud(text);
+    addMsg(who,text,{voice,practice:en});
+    if(who==="deaf")speakAloud(en);
     // Next line starts while this one is still landing — overlap on purpose.
     demoTimers.push(setTimeout(step,who==="hearing"&&SCRIPT[i]&&SCRIPT[i][0]==="deaf"?1500:3000));
   };
@@ -575,32 +795,32 @@ function runScript(){
 $("demoBtn").addEventListener("click",()=>{
   demoTimers.forEach(clearTimeout);demoTimers=[];
   mode="demo";showScreen("table");
-  setStatus("A demo dinner — just watch the lamp.");
-  addMsg("system","Sunday dinner. Watch what happens when someone says “never mind.”");
+  setStatusKey("demoStatus");
+  addMsg("system",t("demoIntro"));
   runScript();
 });
 $("mockBtn").addEventListener("click",()=>{
   mode="mock";showScreen("table");enableTurns(true);
-  setStatus("No camera tonight — the buttons will play along.");
-  addMsg("system","Both directions are already on — family captions and signing, at the same time. Nobody presses anything to take a turn.");
-  demoTimers.push(setTimeout(()=>{if(mode==="mock"){const mhLine=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",mhLine[0],{voice:mhLine[1]});setTimeout(()=>{const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},900);}},1200));
+  setStatusKey("mockStatus");
+  addMsg("system",t("mockIntro"));
+  demoTimers.push(setTimeout(()=>{if(mode==="mock"){const l=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",lang==="zh"?l[2]:l[0],{voice:l[1],practice:l[0]});setTimeout(()=>{const d=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",lang==="zh"?d[1]:d[0],{practice:d[0]});speakAloud(d[0]);},900);}},1200));
 });
 
 /* ---------- live session ---------- */
 $("startBtn").addEventListener("click",startLive);
 async function startLive(){
-  const btn=$("startBtn");btn.disabled=true;btn.textContent="Lighting the lamp…";
+  const btn=$("startBtn");btn.disabled=true;btn.textContent=t("lighting");
   $("welcomeNote").classList.remove("show");
   try{
     mediaStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:640},height:{ideal:480}}});
     $("cam").srcObject=mediaStream;startVoiceEar(mediaStream);
   }catch(e){
-    btn.disabled=false;btn.textContent="Sit down to dinner";
+    btn.disabled=false;btn.textContent=t("start");
     const n=$("welcomeNote");n.classList.add("show");
-    n.innerHTML="The lamp couldn't reach your camera or microphone. That's alright — <b>try it without a camera</b> below, or allow access and sit down again.";
+    n.innerHTML=t("camFail");
     return;
   }
-  showScreen("table");setStatus("Finding your seat…");
+  showScreen("table");setStatusKey("findingSeat");
   let mint;
   try{
     const r=await fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
@@ -608,16 +828,16 @@ async function startLive(){
     if(!r.ok||!mint.client_secret)throw new Error(mint.error||("session "+r.status));
   }catch(e){
     mode="mock";enableTurns(true);
-    setStatus("The live table isn't reachable tonight — practice table instead.");
-    addMsg("system","The signing table couldn't open just now, so dinner carries on in practice mode. Every button still works; live signing joins when the connection does.");
-    btn.disabled=false;btn.textContent="Sit down to dinner";return;
+    setStatusKey("liveDownStatus");
+    addMsg("system",t("liveDown"));
+    btn.disabled=false;btn.textContent=t("start");return;
   }
   try{await connect(mint);}catch(e){
     mode="mock";enableTurns(true);
-    setStatus("A connection hiccup — practice table instead.");
-    addMsg("system","The connection stumbled, so dinner carries on in practice mode. Nothing is lost; try sitting down again in a moment.");
+    setStatusKey("hiccupStatus");
+    addMsg("system",t("hiccup"));
   }
-  btn.disabled=false;btn.textContent="Sit down to dinner";
+  btn.disabled=false;btn.textContent=t("start");
 }
 async function connect(mint){
   handsFree=!!mint.hands_free;
@@ -636,7 +856,7 @@ async function connect(mint){
   callUrl=new URL(res.headers.get("Location"),"https://api.sign-speak.com");
   await pc.setRemoteDescription({type:"answer",sdp:await res.text()});
   trickle(pending);
-  mode="live";setStatus("Almost there — pulling up your chair…");
+  mode="live";setStatusKey("almostThere");
 }
 function trickle(pending){
   if(!pending.length||!callUrl)return;
@@ -662,20 +882,20 @@ function publishDeaf(text){
   // recognized, say what it answers instead of landing out of nowhere.
   if(heardWhileSigning&&signStartedAt&&Date.now()-signStartedAt>5000){
     const tag=document.createElement("span");tag.className="voiced";
-    tag.textContent="\u21a9 catching up \u2014 that was for: \u201c"+(heardWhileSigning.length>60?heardWhileSigning.slice(0,60)+"\u2026":heardWhileSigning)+"\u201d";
+    tag.textContent=t("catchingUp",{text:heardWhileSigning.length>60?heardWhileSigning.slice(0,60)+"…":heardWhileSigning});
     div.appendChild(tag);
   }
 }
 function handleEvent(ev){
   if(ev.type==="session.waiting"){
     const q=$("queueBox");q.classList.add("show");
-    q.innerHTML=`One moment — the signing table is full, and you're ${ev.queue_position?("number "+ev.queue_position+" in line"):"in line"}.<br>Family can keep talking and typing meanwhile. Signing opens the second a seat frees up.`;
-    setStatus("Waiting for a seat…");
+    q.innerHTML=t("queue",{place:ev.queue_position?t("queuePlace",{n:ev.queue_position}):t("queueInLine")});
+    setStatusKey("waitingSeat");
   }
   if(ev.type==="session.admitted"){
     $("queueBox").classList.remove("show");enableTurns(true);setLamp("");
-    setStatus("You're seated. Just talk, just sign — both at once.");
-    addMsg("system","You're seated. Family can talk and the Deaf member can sign at the same time — nobody presses anything to take a turn.");
+    setStatusKey("seatedStatus");
+    addMsg("system",t("seated"));
     $("camDrawer").classList.add("show");
     sendEvent({type:micOn?"asr.unmute":"asr.mute"});
     warmVoice(); // common phrases + connection warm before first line
@@ -685,11 +905,11 @@ function handleEvent(ev){
   if(ev.type==="sign_activity_detection.activity"||ev.type==="hotsign.activity"){
     signing=ev.state==="signing"&&signOn;refreshLamp();if(signing&&!signStartedAt){signStartedAt=Date.now();heardWhileSigning="";}if(!signing)signStartedAt=0;
     if(signing){
-      setStatus("Signing — the lamp leans in.");
+      setStatusKey("signingStatus");
       if(hearingActive&&Date.now()-lastYield>20000){ // wants the floor
         lastYield=Date.now();lamp.classList.add("yield");
         setTimeout(()=>lamp.classList.remove("yield"),1900);
-        addMsg("system","Hold on — signing at the table. Eyes this way.");
+        addMsg("system",t("holdOn"));
       }
     }
   }
@@ -728,12 +948,12 @@ function handleEvent(ev){
     // No confirm step, ever: words land and are spoken on their own.
     if(!handsFree&&signOn&&mode==="live")sendEvent({type:"slr.start"}); // keep listening
   }
-  if(ev.type==="usage.update"){$("usageLine").textContent=`Session usage so far: ${Math.round(ev.usage.input_seconds)} recognized seconds.`;}
+  if(ev.type==="usage.update"){$("usageLine").textContent=t("usage",{n:Math.round(ev.usage.input_seconds)});}
   if(ev.type==="error"){
-    addMsg("system","The table hit a snag. Practice mode keeps dinner going; live mode can be restarted from the door.");
-    if(ev.fatal){mode="mock";enableTurns(true);setStatus("Practice table — dinner carries on.");}
+    addMsg("system",t("snag"));
+    if(ev.fatal){mode="mock";enableTurns(true);setStatusKey("snagStatus");}
   }
-  if(ev.type==="session.ended")setStatus("The session ended. The lamp stays warm.");
+  if(ev.type==="session.ended")setStatusKey("sessionEnded");
 }
 function showInterim(who,text){
   if(!text)return;
@@ -742,7 +962,7 @@ function showInterim(who,text){
   if(!interimEls[who]){interimEls[who]=document.createElement("div");interimEls[who].className="msg interim "+who;stream.appendChild(interimEls[who]);}
   if(who==="hearing"&&lastSpeaker)interimEls[who].style.setProperty("--spk",lastSpeaker.color);
   if(who==="deaf")interimEls[who].style.setProperty("--spk","#9fd8c9");
-  interimEls[who].innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${who==="hearing"?(lastSpeaker?esc(lastSpeaker.name):"Family"):"Signed"}</span></span><span class="bubble"><span class="txt">${esc(text)}</span></span>`;
+  interimEls[who].innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${who==="hearing"?(lastSpeaker?esc(lastSpeaker.name):t("family")):t("signed")}</span></span><span class="bubble"><span class="txt">${esc(text)}</span></span>`;
   scrollToLatest();
 }
 function clearInterim(who){if(who){interimEls[who]?.remove();delete interimEls[who];}else{for(const k in interimEls)clearInterim(k);}}
@@ -750,24 +970,23 @@ async function hangup(quiet){
   try{if(callUrl)await fetch(callUrl,{method:"DELETE",headers:{Authorization:`Bearer ${clientSecret}`}});}catch(e){}
   try{pc?.close();}catch(e){}
   pc=null;events=null;callUrl=null;
-  if(!quiet)setStatus("Dinner's over. The lamp stays warm.");
+  if(!quiet)setStatusKey("dinnerOver");
 }
 
 /* ---------- taking turns ---------- */
-const MOCK_HEARING=[["Tell us about the dumpling incident again.",{f0:178,cent:.52}],["Your cousin starts her new job in March!",{f0:246,cent:.68}],["Oh — never mind, it's not important.",{f0:112,cent:.34}],["Sorry, saying it again: someone tried to board a plane with frozen dumplings.",{f0:112,cent:.34}],["Who wants seconds? There's plenty.",{f0:246,cent:.68}]];
-const MOCK_DEAF=["Save me the biggest bowl, please.","Frozen dumplings. A family heirloom at this point.","Next Sunday, my place. I'm cooking.","Tell her I said congratulations — and to call me."];
+const MOCK_HEARING=[["Tell us about the dumpling incident again.",{f0:178,cent:.52},"再讲讲冻饺子那件事。"],["Your cousin starts her new job in March!",{f0:246,cent:.68},"你表姐三月就开始新工作了！"],["Oh — never mind, it's not important.",{f0:112,cent:.34},"哦——算了，不重要。"],["Sorry, saying it again: someone tried to board a plane with frozen dumplings.",{f0:112,cent:.34},"对不起，再说一遍：有人想带着冻饺子登机。"],["Who wants seconds? There's plenty.",{f0:246,cent:.68},"谁还要再来一碗？多着呢。"]];
+const MOCK_DEAF=[["Save me the biggest bowl, please.","给我留最大那碗，谢谢。"],["Frozen dumplings. A family heirloom at this point.","冻饺子。都快成传家宝了。"],["Next Sunday, my place. I'm cooking.","下周日去我家，我做饭。"],["Tell her I said congratulations — and to call me.","跟她说恭喜——让她给我打电话。"]];
 let mh=0,md=0;
 function renderMic(){
   const b=$("speakBtn");
   b.classList.toggle("active",micOn);b.setAttribute("aria-pressed",String(micOn));
-  b.innerHTML=micOn?"Listening<small>family talks, captions appear — tap to pause</small>"
-                   :"Paused<small>tap when the family wants captions again</small>";
+  b.innerHTML=t(micOn?"listening":"paused");
 }
 function toggleMic(){
   micOn=!micOn;renderMic();
   if(mode==="live")sendEvent({type:micOn?"asr.unmute":"asr.mute"});
-  setStatus(micOn?"Listening — the lamp is low so signing can shine.":"Paused. The table can just eat for a bit.");
-  if(micOn&&(mode==="mock"||mode==="demo"))setTimeout(()=>{const l=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",l[0],{voice:l[1]});},500);
+  setStatusKey(micOn?"listeningStatus":"pausedStatus");
+  if(micOn&&(mode==="mock"||mode==="demo"))setTimeout(()=>{const l=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",lang==="zh"?l[2]:l[0],{voice:l[1],practice:l[0]});},500);
 }
 $("speakBtn").addEventListener("click",toggleMic);
 $("speakBtn").addEventListener("contextmenu",e=>e.preventDefault());
@@ -776,8 +995,7 @@ renderMic();
 function renderSign(){
   const b=$("signBtn");
   b.classList.toggle("active",signOn);b.setAttribute("aria-pressed",String(signOn));
-  b.innerHTML=signOn?"Watching for signing<small>just sign — no buttons, the table hears you</small>"
-                    :"Signing paused<small>tap when the table should watch again</small>";
+  b.innerHTML=t(signOn?"watching":"signPaused");
 }
 $("signBtn").addEventListener("click",()=>{
   signOn=!signOn;renderSign();
@@ -787,15 +1005,16 @@ $("signBtn").addEventListener("click",()=>{
     if(signOn)$("camDrawer").classList.add("show");
   }
   if(!signOn){signing=false;clearInterim("deaf");refreshLamp();}
-  setStatus(signOn?"Watching for signing — just sign, whenever.":"Signing paused. The lamp still listens to the family.");
+  setStatusKey(signOn?"watchingStatus":"signPausedStatus");
 });
 $("signBtn").addEventListener("contextmenu",e=>e.preventDefault());
 renderSign();
 let capScale=1;
+function renderFont(){$("fontBtn").textContent=t(capScale>=1.45?"biggestCaptions":"biggerCaptions");}
 $("fontBtn").addEventListener("click",()=>{
   capScale=capScale>=1.45?1:capScale+0.22;
   document.documentElement.style.setProperty("--capscale",capScale.toFixed(2));
-  $("fontBtn").textContent=capScale>=1.45?"Caption size: biggest":"Bigger captions";
+  renderFont();
 });
 $("typeToggle").addEventListener("click",()=>{
   const f=$("typeForm"),open=f.classList.toggle("show");
@@ -810,47 +1029,49 @@ $("typeForm").addEventListener("submit",e=>{
 /* ---------- recap & after dinner ---------- */
 $("toastBtn").addEventListener("click",()=>{
   celebrate();lightSeat("You");setLamp("bright");
-  addMsg("system","A toast — glasses up, eyes on each other. To everyone being in the conversation.");
-  setStatus("To family — all of it, all of us.");
+  addMsg("system",t("toastMsg"));
+  setStatusKey("toastStatus");
 });
 $("missBtn").addEventListener("click",()=>{
   const said=history.filter(h=>h.who!=="system");
   const recent=said.slice(-6);
-  const laughs=said.filter(h=>/ha|funny|dumpling|heirloom|joke/i.test(h.text)).slice(-2);
-  const asked=said.filter(h=>h.who==="hearing"&&/\?/.test(h.text)).slice(-3);
+  const laughs=said.filter(h=>/ha|funny|dumpling|heirloom|joke|哈哈|饺子|传家宝|好笑/i.test(h.text)).slice(-2);
+  const asked=said.filter(h=>h.who==="hearing"&&/[?？]/.test(h.text)).slice(-3);
   const flagged=said.filter(h=>h.flagged);
   const sec=(title,items)=>items.length?`<p style="margin:18px 0 8px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)">${title}</p><ul>`+items.map(h=>`<li>${h.speaker?`<b style="color:var(--soft)">${esc(h.speaker)}:</b> `:""}${esc(h.text)}</li>`).join("")+"</ul>":"";
   $("recapList").innerHTML=recent.length
-    ?sec("Someone asked you",asked)+sec("Just now",recent)+sec("The laughs",laughs)
-      +(flagged.length?`<p style="margin-top:16px"><b>${flagged.length} line${flagged.length>1?"s":""} almost got “never mind”-ed tonight. It mattered — and it got said again.</b></p>`:"")
-    :"<p style='text-align:center;color:var(--soft);font-family:var(--serif);font-style:italic;font-size:18px'>Nothing yet — the table is still quiet.<br>The first joke will land here.</p>";
+    ?sec(t("recapAsked"),asked)+sec(t("recapJustNow"),recent)+sec(t("recapLaughs"),laughs)
+      +(flagged.length?`<p style="margin-top:16px"><b>${t("recapFlagged",{n:flagged.length,s:flagged.length>1?"s":""})}</b></p>`:"")
+    :`<p style='text-align:center;color:var(--soft);font-family:var(--serif);font-style:italic;font-size:18px'>${t("recapEmpty")}</p>`;
   $("recapBox").classList.add("show");$("recapOk").focus();
 });
 $("recapOk").addEventListener("click",()=>$("recapBox").classList.remove("show"));
 
-const STARTER=["Please pass the potatoes.","Tell me again, slower.","What did I miss?","That is so funny.","I love you. See you next Sunday."];
+const STARTER=[["Please pass the potatoes.","请把土豆递给我。"],["Tell me again, slower.","再说一遍，慢一点。"],["What did I miss?","我错过了什么？"],["That is so funny.","太好笑了。"],["I love you. See you next Sunday.","我爱你们。下周日见。"]];
 function practiceCards(sentences){
   const list=$("practiceList");list.innerHTML="";
-  sentences.slice(0,6).forEach(s=>{
+  sentences.slice(0,6).forEach(item=>{
+    const en=Array.isArray(item)?item[0]:item.en||item;
+    const show=Array.isArray(item)?(lang==="zh"?item[1]:item[0]):(item.show||item);
     const card=document.createElement("div");card.className="pcard";
-    card.innerHTML=`<div class="txt">${esc(s)}<span class="hint">Watch it signed, then try it yourself.</span></div>`;
-    const btn=document.createElement("button");btn.className="watch";btn.textContent="Watch in ASL";
+    card.innerHTML=`<div class="txt">${esc(show)}${lang==="zh"&&show!==en?`<span class="hint" style="font-size:15px;color:var(--soft)">${esc(en)}</span>`:""}<span class="hint">${t("practiceHint")}</span></div>`;
+    const btn=document.createElement("button");btn.className="watch";btn.textContent=t("watchAsl");
     const vid=document.createElement("video");vid.controls=true;vid.playsInline=true;
     btn.addEventListener("click",async()=>{
-      btn.disabled=true;btn.textContent="Signing…";
+      btn.disabled=true;btn.textContent=t("signingNow");
       try{
-        const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:s})});
+        const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:en})});
         const job=await r.json();if(!r.ok)throw new Error(job.error||r.status);
         for(let i=0;i<30;i++){
           const gr=await fetch("/api/generate?id="+encodeURIComponent(job.id));const g=await gr.json();
-          if(g.status==="completed"&&g.output?.url){vid.src=g.output.url;vid.style.display="block";vid.play().catch(()=>{});btn.textContent="Watch again";btn.disabled=false;return;}
+          if(g.status==="completed"&&g.output?.url){vid.src=g.output.url;vid.style.display="block";vid.play().catch(()=>{});btn.textContent=t("watchAgain");btn.disabled=false;return;}
           if(g.status==="failed")throw new Error("generation failed");
           await new Promise(r2=>setTimeout(r2,1500));
         }
         throw new Error("timed out");
       }catch(e){
-        btn.disabled=false;btn.textContent="Watch in ASL";
-        card.querySelector(".hint").textContent="The avatar can't sign just now — at a live table this plays the sentence in ASL. Say the words out loud meanwhile; hands learn by doing.";
+        btn.disabled=false;btn.textContent=t("watchAsl");
+        card.querySelector(".hint").textContent=t("avatarFail");
       }
     });
     card.appendChild(btn);card.appendChild(vid);list.appendChild(card);
@@ -860,11 +1081,13 @@ $("starterBtn").addEventListener("click",()=>practiceCards(STARTER));
 $("backBtn").addEventListener("click",()=>{showScreen("table");setLamp("");enableTurns(mode!=="idle");});
 $("endBtn").addEventListener("click",async()=>{
   demoTimers.forEach(clearTimeout);demoTimers=[];
-  const said=[...new Set(history.filter(h=>h.who!=="system").map(h=>h.text))];
+  const seen=new Set(),said=[];
+  for(const h of history){if(h.who==="system"||seen.has(h.practice))continue;seen.add(h.practice);said.push({en:h.practice,show:h.text});}
   practiceCards(said.length?said:STARTER);
   if(mode==="live")await hangup(false);
   setLamp("dim");showScreen("practice");
 });
+applyLang();
 window.addEventListener("beforeunload",()=>{if(callUrl)navigator.sendBeacon?.(callUrl);});
 </script>
 </body>
