@@ -100,6 +100,18 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 .seat.you i{border-color:rgba(159,216,201,.55);background:rgba(38,92,78,.8)}
 .seat.you.on i{border-color:var(--sage);box-shadow:0 0 26px rgba(159,216,201,.9)}
 .seat.you{color:#a8d8c8;font-weight:700}
+.seat{background:none;border:0;padding:2px;font-family:inherit;cursor:pointer}
+.seat i{color:var(--seatc,var(--amber))}
+.seat.on i{border-color:var(--seatc,var(--amber));box-shadow:0 0 22px var(--seatc,rgba(255,180,84,.75))}
+.seat.you .nm{max-width:none}
+.seat .nm{max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-hint{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:12px;color:var(--faint);font-style:italic;font-family:var(--serif);white-space:nowrap}
+.msg .bubble{display:inline-block;padding:12px 18px;border-radius:22px;border:1px solid color-mix(in srgb,var(--spk,#ffb454) 34%,transparent);
+  background:color-mix(in srgb,var(--spk,#ffb454) 13%,rgba(40,24,14,.55))}
+.msg.deaf .bubble{border-bottom-right-radius:6px}
+.msg.hearing .bubble{border-bottom-left-radius:6px}
+.msg .who{color:var(--spk,var(--faint))}
+.msg .who .dot{background:var(--spk,var(--amber));box-shadow:0 0 10px var(--spk,rgba(255,180,84,.8))}
 .lamp.celebrate .halo{animation:celebrate 1.6s ease}
 @keyframes celebrate{0%{transform:scale(1)}30%{transform:scale(1.55)}60%{transform:scale(1.25)}100%{transform:scale(1.35)}}
 .lamp.yield .halo{animation:yieldpulse .9s ease 2}
@@ -219,6 +231,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <p><b>90–95% of Deaf children are born to hearing families</b> (Mitchell &amp; Karchmer, 2004), and only about <b>22.9% of families sign regularly at home</b> (Gallaudet Research Institute, 2013–14). So the dinner table is where exclusion happens first: fast talk, flying jokes — and then, &ldquo;never mind, it&rsquo;s not important.&rdquo;</p>
     <p>It Matters gives the Deaf member the floor: not just captions to watch, but a voice at the table — to interrupt, to tease, to tell the story better than Dad does.</p>
     <p><b>Honest boundaries.</b> This is AI, clearly labeled, for low-risk family conversation. It supplements — never replaces — qualified human interpreters. For medical, legal, educational, employment or emergency settings, book a certified interpreter, in line with the NAD&rsquo;s 2026 community commitments and the WFD/WASLI 2018 statement on signing avatars. Learning ASL from Deaf teachers and Deaf mentors matters more than any app; the after-dinner practice cards are a doorway, not a destination.</p>
+    <p><b>Who said that?</b> The API captions speech but does not label speakers, so the table tells voices apart by sound — pitch and brightness, clustered on this device. It is rough: similar voices can share a seat, and anyone can tap a seat to name it. Nothing about voices leaves the table.</p>
     <p>Built with the Sign-Speak IRIS 5 API for the IRIS 5 Hackathon. <span id="usageLine"></span></p>
   </details>
 </main>
@@ -227,16 +240,14 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 <main class="screen" id="table">
   <div class="table-head">
     <div class="tabletop" aria-label="Seats around the table">
-    <div class="seat" data-seat="Grandma" style="left:6%;top:8px"><i>G</i>Grandma</div>
-    <div class="seat" data-seat="Dad" style="left:0;top:96px"><i>D</i>Dad</div>
-    <div class="seat" data-seat="Mom" style="right:0;top:96px"><i>M</i>Mom</div>
-    <div class="seat" data-seat="Cousin" style="right:6%;top:8px"><i>C</i>Cousin</div>
-    <div class="seat you" data-seat="You" style="left:50%;bottom:0;transform:translateX(-50%)"><i>You</i>head of the table</div>
+    <div class="seat-hint" id="seatHint">seats appear as voices arrive</div>
+    <div id="seatRing"></div>
+    <button type="button" class="seat you" data-seat="You" style="left:50%;bottom:0;transform:translateX(-50%)" aria-label="The Deaf member, head of the table"><i>You</i><span class="nm">head of the table</span></button>
     <div class="lamp" id="lamp" aria-hidden="true"><div class="halo"></div>
       <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
     </div>
     </div>
-    <div><div class="name">It Matters</div><div class="where">Sunday dinner, everyone&rsquo;s here</div><div class="where" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
+    <div><div class="name">It Matters</div><div class="where">Voices are told apart by sound — roughly. Tap a seat to give it a name.</div><div class="where" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
   </div>
 
   <div class="camdrawer" id="camDrawer">
@@ -320,9 +331,92 @@ let history=[]; // {who:'hearing'|'deaf'|'system', text, flagged, el}
 let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null,handsFree=false;
 let micOn=true,signOn=true,signing=false,hearingActive=false,idleTimer=null,demoTimers=[];
 const publishedSegs=new Set();
-const FAMILY_SEATS=["Grandma","Dad","Mom","Cousin"];let seatIdx=0,lastYield=0,lastDeafAt=0;
-function lightSeat(name){
-  document.querySelectorAll(".seat").forEach(el=>el.classList.toggle("on",el.dataset.seat===name));
+let lastYield=0,lastDeafAt=0;
+/* --- who is talking? The API gives no speaker labels (checked the realtime
+   contract: asr events carry text+segments only), so the table tells voices
+   apart by sound: pitch + brightness sampled from the mic while a line is
+   being captioned, clustered into seats as new voices arrive. Rough by
+   design — same-pitch voices can merge, and a seat can be tapped to rename
+   or reassign. No names are assumed; seats exist only once a voice does. */
+const VOICE_COLORS=["#ffb454","#7fc8e8","#ff9ab0","#c3a6ff","#8be0a4","#ffd166"];
+const SEAT_SPOTS=[{left:"4%",top:"26px"},{right:"4%",top:"26px"},{left:"0",top:"118px"},{right:"0",top:"118px"},{left:"12%",top:"196px"},{right:"12%",top:"196px"}];
+const speakers=[]; // {id,name,color,feat:{f0,cent},el,lines}
+let lastSpeaker=null;
+function featDist(a,b){return Math.abs(Math.log2(a.f0/b.f0))*1.6+Math.abs(a.cent-b.cent);}
+function assignSpeaker(feat){
+  if(!feat||!feat.f0)return lastSpeaker||createSpeaker({f0:160,cent:.5});
+  let best=null,bd=1e9;
+  for(const sp of speakers){const d=featDist(feat,sp.feat);if(d<bd){bd=d;best=sp;}}
+  if(best&&bd<0.42){ // same voice: nudge the profile toward it
+    best.feat.f0=Math.exp((Math.log(best.feat.f0)*3+Math.log(feat.f0))/4);
+    best.feat.cent=(best.feat.cent*3+feat.cent)/4;
+    return best;
+  }
+  if(speakers.length>=SEAT_SPOTS.length)return best; // table full: nearest voice
+  return createSpeaker(feat);
+}
+function createSpeaker(feat){
+  const n=speakers.length+1;
+  const sp={id:"v"+n,name:"Voice "+n,color:VOICE_COLORS[(n-1)%VOICE_COLORS.length],feat:{...feat},lines:0};
+  const el=document.createElement("button");el.type="button";el.className="seat";
+  el.dataset.seat=sp.id;el.style.setProperty("--seatc",sp.color);
+  Object.assign(el.style,SEAT_SPOTS[speakers.length]);
+  el.setAttribute("aria-label",sp.name+" — tap to name this voice");
+  el.innerHTML=`<i>${n}</i><span class="nm">${esc(sp.name)}</span>`;
+  el.addEventListener("click",()=>{
+    const nm=prompt("Who is this voice? Give the seat a name:",sp.name.startsWith("Voice ")?"":sp.name);
+    if(nm&&nm.trim()){sp.name=nm.trim().slice(0,24);el.querySelector(".nm").textContent=sp.name;
+      el.querySelector("i").textContent=sp.name[0].toUpperCase();
+      document.querySelectorAll(`.msg[data-spk="${sp.id}"] .who .nm`).forEach(x=>x.textContent=sp.name);}
+  });
+  sp.el=el;speakers.push(sp);$("seatRing").appendChild(el);
+  $("seatHint").style.display="none";
+  return sp;
+}
+function lightSeat(id){
+  document.querySelectorAll(".seat").forEach(el=>el.classList.toggle("on",el.dataset.seat===id));
+}
+/* mic ear: pitch (autocorrelation) + spectral brightness, sampled live */
+let voiceEar=null;const voiceSamples=[]; // {t,f0,cent}
+function startVoiceEar(stream){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ctx.createMediaStreamSource(stream);
+    const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+    voiceEar={ctx,an,buf:new Float32Array(an.fftSize),freq:new Uint8Array(an.frequencyBinCount)};
+    const tick=()=>{
+      if(!voiceEar)return;
+      an.getFloatTimeDomainData(voiceEar.buf);
+      let rms=0;for(const v of voiceEar.buf)rms+=v*v;rms=Math.sqrt(rms/voiceEar.buf.length);
+      if(rms>0.012){
+        const f0=estimatePitch(voiceEar.buf,ctx.sampleRate);
+        if(f0>60&&f0<420){
+          an.getByteFrequencyData(voiceEar.freq);
+          let num=0,den=0;const binHz=ctx.sampleRate/2/voiceEar.freq.length;
+          for(let i=2;i<voiceEar.freq.length;i++){num+=i*binHz*voiceEar.freq[i];den+=voiceEar.freq[i];}
+          const cent=den?Math.min(1,(num/den)/6000):.5;
+          voiceSamples.push({t:Date.now(),f0,cent});
+          while(voiceSamples.length&&Date.now()-voiceSamples[0].t>20000)voiceSamples.shift();
+        }
+      }
+      voiceEar.timer=setTimeout(tick,90);
+    };
+    tick();
+  }catch(e){/* no ear: voices fall back to one seat */}
+}
+function estimatePitch(buf,sr){
+  let best=-1,bestCorr=0;const minP=Math.floor(sr/420),maxP=Math.floor(sr/60);
+  for(let lag=minP;lag<=maxP;lag++){
+    let corr=0;for(let i=0;i<buf.length-lag;i++)corr+=buf[i]*buf[i+lag];
+    if(corr>bestCorr){bestCorr=corr;best=lag;}
+  }
+  return best>0?sr/best:0;
+}
+function currentVoiceFeat(windowMs=6000){
+  const now=Date.now(),recent=voiceSamples.filter(x=>now-x.t<windowMs);
+  if(recent.length<3)return null;
+  const med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
+  return{f0:med(recent.map(x=>x.f0)),cent:med(recent.map(x=>x.cent))};
 }
 function celebrate(){lamp.classList.add("celebrate");setTimeout(()=>lamp.classList.remove("celebrate"),1700);}
 const NEVER=[/\bnever\s*mind\b/i,/\bnot important\b/i,/\bi'?ll tell you later\b/i,/\bforget it\b/i,/\bdoesn'?t matter\b/i];
@@ -343,8 +437,12 @@ function addMsg(who,text,opts={}){
   const flagged=who==="hearing"&&NEVER.some(r=>r.test(text));
   const div=document.createElement("div");
   div.className="msg "+who+(flagged?" flagged":"");
-  const whoLabel=who==="hearing"?"Family":who==="deaf"?"Signed":"";
-  div.innerHTML=(whoLabel?`<span class="who"><span class="dot" aria-hidden="true"></span>${whoLabel}</span>`:"")+`<span class="txt">${esc(text)}</span>`+(who==="deaf"&&opts.voiced!==false?`<span class="voiced">spoken aloud for the table</span>`:"");
+  let sp=null;
+  if(who==="hearing"&&opts.typed!==true){sp=assignSpeaker(opts.voice||currentVoiceFeat());lastSpeaker=sp;sp.lines++;}
+  if(sp){div.dataset.spk=sp.id;div.style.setProperty("--spk",sp.color);}
+  if(who==="deaf")div.style.setProperty("--spk","#9fd8c9");
+  const whoLabel=who==="hearing"?(sp?sp.name:"Typed"):who==="deaf"?"Signed":"";
+  div.innerHTML=(whoLabel?`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${esc(whoLabel)}</span></span>`:"")+(who==="system"?`<span class="txt">${esc(text)}</span>`:`<span class="bubble"><span class="txt">${esc(text)}</span></span>`)+(who==="deaf"&&opts.voiced!==false?`<span class="voiced">spoken aloud for the table</span>`:"");
   if(who==="deaf"){div.title="Tap to correct this line";div.style.cursor="pointer";div.addEventListener("click",()=>{
     const fixed=prompt("Fix your line — your words, your call:",text);
     if(fixed&&fixed.trim()){div.querySelector(".txt").textContent=fixed.trim();const h=history.find(x=>x.el===div);if(h)h.text=fixed.trim();speakAloud(fixed.trim());}
@@ -352,7 +450,7 @@ function addMsg(who,text,opts={}){
   stream.appendChild(div);scrollToLatest();
   if(who==="deaf"){lightSeat("You");lastDeafAt=Date.now();}
   else if(who==="hearing"){
-    lightSeat(FAMILY_SEATS[seatIdx++%FAMILY_SEATS.length]);
+    if(sp)lightSeat(sp.id);
     // The whole table laughing right after the Deaf member's line: mark it.
     if(/\bha+\b|funny|hilarious/i.test(text)&&Date.now()-lastDeafAt<25000){
       celebrate();div.classList.add("laugh");
@@ -361,7 +459,7 @@ function addMsg(who,text,opts={}){
     }
   }
   if(who==="deaf"){signing=true;refreshLamp();setTimeout(()=>{signing=false;refreshLamp();},4200);}else if(who==="hearing"&&!signing)setLamp("soft");
-  history.push({who,text,flagged,el:div,at:Date.now()});
+  history.push({who,text,flagged,el:div,at:Date.now(),speaker:sp?sp.name:null});
   if(flagged)neverMindAlert(text);
   armIdle();
   return div;
@@ -391,14 +489,15 @@ function armIdle(){
 }
 
 /* ---------- demo / practice (no camera needed) ---------- */
+const V_LOW={f0:112,cent:.34},V_MID={f0:178,cent:.52},V_HIGH={f0:246,cent:.68};
 const SCRIPT=[
- ["hearing","Okay everyone, before we eat — Grandma's soup recipe finally worked this time."],
+ ["hearing","Okay everyone, before we eat — the soup recipe finally worked this time.",V_MID],
  ["deaf","I can smell it from here. Save me the biggest bowl."],
- ["hearing","And your cousin got the job in Chicago! She starts in March."],
- ["hearing","Wait, tell the one about the airport — oh, never mind, it's not important."],
- ["hearing","Sorry. You're right. At the airport, Dad tried to board with a bag of frozen dumplings. Security had questions."],
+ ["hearing","And your cousin got the job in Chicago! She starts in March.",V_HIGH],
+ ["hearing","Wait, tell the one about the airport — oh, never mind, it's not important.",V_LOW],
+ ["hearing","Sorry. You're right. At the airport, someone tried to board with a bag of frozen dumplings. Security had questions.",V_LOW],
  ["deaf","Frozen dumplings. A family heirloom at this point."],
- ["hearing","Ha! Okay, who wants seconds?"],
+ ["hearing","Ha! Okay, who wants seconds?",V_HIGH],
  ["deaf","Me. And next Sunday, my place. I'm cooking."],
 ];
 function runScript(){
@@ -407,9 +506,9 @@ function runScript(){
   let i=0;enableTurns(true);
   const step=()=>{
     if(i>=SCRIPT.length){addMsg("system","That's the demo dinner. At a real table, those lines come from your family's voices — and real signing, both at once, no buttons to press.");setLamp("");setStatus("Your turn, whenever you're ready.");return;}
-    const[who,text]=SCRIPT[i++];
+    const[who,text,voice]=SCRIPT[i++];
     if(who==="deaf"){signing=true;refreshLamp();}
-    addMsg(who,text);
+    addMsg(who,text,{voice});
     if(who==="deaf")speakAloud(text);
     // Next line starts while this one is still landing — overlap on purpose.
     demoTimers.push(setTimeout(step,who==="hearing"&&SCRIPT[i]&&SCRIPT[i][0]==="deaf"?1500:3000));
@@ -427,7 +526,7 @@ $("mockBtn").addEventListener("click",()=>{
   mode="mock";showScreen("table");enableTurns(true);
   setStatus("No camera tonight — the buttons will play along.");
   addMsg("system","Both directions are already on — family captions and signing, at the same time. Nobody presses anything to take a turn.");
-  demoTimers.push(setTimeout(()=>{if(mode==="mock"){addMsg("hearing",MOCK_HEARING[mh++%MOCK_HEARING.length]);setTimeout(()=>{const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},900);}},1200));
+  demoTimers.push(setTimeout(()=>{if(mode==="mock"){const mhLine=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",mhLine[0],{voice:mhLine[1]});setTimeout(()=>{const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},900);}},1200));
 });
 
 /* ---------- live session ---------- */
@@ -437,7 +536,7 @@ async function startLive(){
   $("welcomeNote").classList.remove("show");
   try{
     mediaStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:640},height:{ideal:480}}});
-    $("cam").srcObject=mediaStream;
+    $("cam").srcObject=mediaStream;startVoiceEar(mediaStream);
   }catch(e){
     btn.disabled=false;btn.textContent="Sit down to dinner";
     const n=$("welcomeNote");n.classList.add("show");
@@ -559,7 +658,9 @@ function showInterim(who,text){
   // One interim line per direction: family captions and signing never
   // overwrite each other mid-sentence.
   if(!interimEls[who]){interimEls[who]=document.createElement("div");interimEls[who].className="msg interim "+who;stream.appendChild(interimEls[who]);}
-  interimEls[who].innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span>${who==="hearing"?"Family":"Signed"}</span><span class="txt">${esc(text)}</span>`;
+  if(who==="hearing"&&lastSpeaker)interimEls[who].style.setProperty("--spk",lastSpeaker.color);
+  if(who==="deaf")interimEls[who].style.setProperty("--spk","#9fd8c9");
+  interimEls[who].innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span><span class="nm">${who==="hearing"?(lastSpeaker?esc(lastSpeaker.name):"Family"):"Signed"}</span></span><span class="bubble"><span class="txt">${esc(text)}</span></span>`;
   scrollToLatest();
 }
 function clearInterim(who){if(who){interimEls[who]?.remove();delete interimEls[who];}else{for(const k in interimEls)clearInterim(k);}}
@@ -571,7 +672,7 @@ async function hangup(quiet){
 }
 
 /* ---------- taking turns ---------- */
-const MOCK_HEARING=["Grandma, tell us about the dumpling incident again.","Your cousin starts her new job in March!","Oh — never mind, it's not important.","Sorry, saying it again: Dad tried to board a plane with frozen dumplings.","Who wants seconds? There's plenty."];
+const MOCK_HEARING=[["Tell us about the dumpling incident again.",{f0:178,cent:.52}],["Your cousin starts her new job in March!",{f0:246,cent:.68}],["Oh — never mind, it's not important.",{f0:112,cent:.34}],["Sorry, saying it again: someone tried to board a plane with frozen dumplings.",{f0:112,cent:.34}],["Who wants seconds? There's plenty.",{f0:246,cent:.68}]];
 const MOCK_DEAF=["Save me the biggest bowl, please.","Frozen dumplings. A family heirloom at this point.","Next Sunday, my place. I'm cooking.","Tell her I said congratulations — and to call me."];
 let mh=0,md=0;
 function renderMic(){
@@ -584,7 +685,7 @@ function toggleMic(){
   micOn=!micOn;renderMic();
   if(mode==="live")sendEvent({type:micOn?"asr.unmute":"asr.mute"});
   setStatus(micOn?"Listening — the lamp is low so signing can shine.":"Paused. The table can just eat for a bit.");
-  if(micOn&&(mode==="mock"||mode==="demo"))setTimeout(()=>addMsg("hearing",MOCK_HEARING[mh++%MOCK_HEARING.length]),500);
+  if(micOn&&(mode==="mock"||mode==="demo"))setTimeout(()=>{const l=MOCK_HEARING[mh++%MOCK_HEARING.length];addMsg("hearing",l[0],{voice:l[1]});},500);
 }
 $("speakBtn").addEventListener("click",toggleMic);
 $("speakBtn").addEventListener("contextmenu",e=>e.preventDefault());
@@ -621,7 +722,7 @@ $("typeToggle").addEventListener("click",()=>{
 });
 $("typeForm").addEventListener("submit",e=>{
   e.preventDefault();const v=$("typeInput").value.trim();if(!v)return;
-  addMsg("hearing",v);$("typeInput").value="";
+  addMsg("hearing",v,{typed:true});$("typeInput").value="";
 });
 
 /* ---------- recap & after dinner ---------- */
@@ -636,7 +737,7 @@ $("missBtn").addEventListener("click",()=>{
   const laughs=said.filter(h=>/ha|funny|dumpling|heirloom|joke/i.test(h.text)).slice(-2);
   const asked=said.filter(h=>h.who==="hearing"&&/\?/.test(h.text)).slice(-3);
   const flagged=said.filter(h=>h.flagged);
-  const sec=(title,items)=>items.length?`<p style="margin:18px 0 8px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)">${title}</p><ul>`+items.map(h=>`<li>${esc(h.text)}</li>`).join("")+"</ul>":"";
+  const sec=(title,items)=>items.length?`<p style="margin:18px 0 8px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)">${title}</p><ul>`+items.map(h=>`<li>${h.speaker?`<b style="color:var(--soft)">${esc(h.speaker)}:</b> `:""}${esc(h.text)}</li>`).join("")+"</ul>":"";
   $("recapList").innerHTML=recent.length
     ?sec("Someone asked you",asked)+sec("Just now",recent)+sec("The laughs",laughs)
       +(flagged.length?`<p style="margin-top:16px"><b>${flagged.length} line${flagged.length>1?"s":""} almost got “never mind”-ed tonight. It mattered — and it got said again.</b></p>`:"")

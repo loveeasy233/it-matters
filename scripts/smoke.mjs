@@ -66,7 +66,28 @@ ok("caption size grows", await page.evaluate(()=>getComputedStyle(document.docum
 ok("signing watch defaults on, no confirm step", await page.$eval("#signBtn",e=>e.getAttribute("aria-pressed")==="true"&&e.innerText.includes("Watching for signing")&&!document.body.innerText.includes("Tap again when you're done")));
 await page.waitForFunction(()=>document.body.innerText.includes("biggest bowl"),{timeout:5000});
 ok("signed line auto-published + voiced label", await page.evaluate(()=>document.body.innerText.includes("spoken aloud")));
-ok("seat ring around lamp", await page.$$eval(".seat",els=>els.length===5));
+ok("no preset family names anywhere", await page.evaluate(()=>!/Grandma|Cousin/.test(document.body.innerText) && !document.querySelector('[data-seat="Grandma"]')));
+ok("dynamic seats: 3 voices + You head of table", await page.evaluate(()=>{
+  const seats=[...document.querySelectorAll("#seatRing .seat")];
+  return seats.length===3 && !!document.querySelector(".seat.you")
+    && seats.every(el=>/^Voice \d$/.test(el.querySelector(".nm").textContent));
+}));
+ok("different voices, different bubble colors", await page.evaluate(()=>{
+  const cols=new Set([...document.querySelectorAll(".msg.hearing[data-spk]")].map(el=>el.style.getPropertyValue("--spk")));
+  const spks=new Set([...document.querySelectorAll(".msg.hearing[data-spk]")].map(el=>el.dataset.spk));
+  return cols.size===3 && spks.size===3;
+}));
+ok("same voice reuses its seat (low voice spoke twice)", await page.evaluate(()=>{
+  const low=[...document.querySelectorAll(".msg.hearing[data-spk]")].filter(el=>/never mind|frozen dumplings/.test(el.innerText));
+  return low.length===2 && low[0].dataset.spk===low[1].dataset.spk;
+}));
+ok("seat tap renames voice + past lines", await page.evaluate(()=>{
+  window.__origPrompt=window.prompt;window.prompt=()=>"Auntie";
+  document.querySelector("#seatRing .seat").click();
+  window.prompt=window.__origPrompt;
+  return document.querySelector("#seatRing .seat .nm").textContent==="Auntie"
+    && [...document.querySelectorAll(".msg .who .nm")].some(el=>el.textContent==="Auntie");
+}));
 await page.click("#toastBtn");
 ok("toast moment", await page.evaluate(()=>document.body.innerText.includes("glasses up")));
 await page.click("#signBtn"); // pause watching
@@ -97,6 +118,7 @@ await page.screenshot({path:shot("07-tablet.png")});
 await page.waitForFunction(()=>document.body.innerText.includes("Both directions are already on"),{timeout:5000});
 await page.waitForFunction(()=>document.querySelectorAll(".msg.hearing").length>=1&&document.querySelectorAll(".msg.deaf").length>=1,{timeout:8000});
 ok("mock: both directions land without pressing anything",true);
+ok("mock: seat appears only when a voice arrives", await page.evaluate(()=>document.querySelectorAll("#seatRing .seat").length>=1));
 ok("lamp bright + You seat lit when Deaf member signs", await page.evaluate(()=>document.getElementById("lamp").className.includes("bright")&&document.querySelector('.seat.you').classList.contains("on")));
 ok("tablet table renders, big lamp", await page.evaluate(()=>document.getElementById("lamp").getBoundingClientRect().width>=140));
 ok("turn buttons suppress context menu", await page.evaluate(()=>{
