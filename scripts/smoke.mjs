@@ -178,6 +178,56 @@ await page.click("#table [data-lang-toggle]");
 ok("en: switch back restores English", await page.evaluate(()=>
   document.body.innerText.includes("Listening")&&localStorage.getItem("itm-lang")==="en"));
 
+
+// Lamp prominence + self-review fixes
+await page.setViewport({width:1280,height:900});await page.goto(base,{waitUntil:"networkidle0"});
+await page.evaluate(()=>{localStorage.setItem("itm-lang","en");});
+await page.reload({waitUntil:"networkidle0"});
+ok("lamp: one shared artwork, welcome lamp is big", await page.evaluate(()=>
+  document.querySelectorAll('use[href="#lampArt"]').length>=5
+  &&document.getElementById("lampWelcome").getBoundingClientRect().width>=300));
+ok("lamp: favicon + theme-color present", await page.evaluate(()=>
+  !!document.querySelector('link[rel="icon"]')&&!!document.querySelector('meta[name="theme-color"]')));
+await page.click("#mockBtn");
+await new Promise(r=>setTimeout(r,400));
+ok("lamp: table lamp bigger + mini lamp rides in dock", await page.evaluate(()=>
+  document.getElementById("lamp").getBoundingClientRect().width>=220
+  &&!!document.getElementById("miniLamp")
+  &&document.getElementById("statusText").textContent.length>0));
+ok("lamp: room glow follows lamp state", await page.evaluate(()=>{
+  setLamp("bright");const b=document.body.classList.contains("lamp-bright")
+    &&document.getElementById("miniLamp").className.baseVal.includes("bright");
+  setLamp("soft");const so=document.body.classList.contains("lamp-soft");
+  setLamp("");return b&&so&&!document.body.className.includes("lamp-");
+}));
+ok("lamp: celebrate moment survives state change", await page.evaluate(()=>{
+  celebrate();setLamp("soft");
+  const kept=document.getElementById("lamp").classList.contains("celebrate");
+  document.getElementById("lamp").classList.remove("celebrate");setLamp("");
+  return kept;
+}));
+await page.click("#missBtn");
+ok("recap veil has the lamp too", await page.evaluate(()=>
+  document.getElementById("recapBox").classList.contains("show")
+  &&!!document.querySelector("#recapBox .lamp svg use")));
+await page.keyboard.press("Escape");
+ok("Esc closes recap", await page.$eval("#recapBox",e=>!e.classList.contains("show")));
+await page.click("#endBtn");
+await page.waitForFunction(()=>document.getElementById("practice").classList.contains("on"));
+ok("practice: lamp present + lang switch present", await page.evaluate(()=>
+  document.getElementById("lampPractice").getBoundingClientRect().width>=180
+  &&!!document.querySelector("#practice [data-lang-toggle]")));
+await page.screenshot({path:shot("06-after-dinner.png")});
+await page.goto(base,{waitUntil:"networkidle0"});
+await page.click("#demoBtn");
+await new Promise(r=>setTimeout(r,800));
+const firstRun=await page.evaluate(()=>document.querySelectorAll(".msg").length);
+await page.goto(base,{waitUntil:"networkidle0"});
+await page.click("#demoBtn");
+await new Promise(r=>setTimeout(r,800));
+ok("demo restart starts a fresh table", await page.evaluate(n=>
+  document.querySelectorAll(".msg").length<=n+1,firstRun));
+
 ok("console zero errors", errors.length===0);
 if(errors.length)console.log("ERRORS:",errors);
 await browser.close();
