@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
     const r = await fetch("https://api.sign-speak.com/v1/audio/speech", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ input }),
+      body: JSON.stringify({ input, voice: req.body?.voice === "default-male" ? "default-male" : "default-female" }),
     });
     if (!r.ok) return res.status(r.status).json({ error: "speech failed" });
     const buf = Buffer.from(await r.arrayBuffer());

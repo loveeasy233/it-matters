@@ -202,6 +202,10 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   .msg{max-width:94%}
   .stream{padding-left:20px;padding-right:20px}
 }
+.voicepick{display:flex;align-items:center;gap:10px;justify-content:center;margin:18px 0 4px;color:var(--soft);font-size:15px}
+.voicepick .vp{display:flex;background:rgba(255,220,180,.08);border:1px solid rgba(255,180,84,.3);border-radius:999px;padding:4px}
+.voicepick button{border:0;background:transparent;color:var(--soft);padding:8px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+.voicepick button[aria-pressed="true"]{background:linear-gradient(180deg,#ffc478,#ff9a4d);color:#331b04;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -217,6 +221,13 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   <p class="invite">Pull up a chair. Never &ldquo;never mind&rdquo; again.</p>
   <p class="welcome-copy">At this table, <b>everyone gets heard</b>. Family speaks, and their words become captions. The Deaf member signs, and the table hears their voice. And nobody gets waved off with <b>&ldquo;never mind.&rdquo;</b></p>
   <button class="sit" id="startBtn">Sit down to dinner</button>
+  <div class="voicepick" role="group" aria-label="The voice the table hears when you sign">
+    <span>My voice at the table:</span>
+    <span class="vp">
+      <button type="button" id="voiceFemale" aria-pressed="true">Warm &middot; female</button>
+      <button type="button" id="voiceMale" aria-pressed="false">Warm &middot; male</button>
+    </span>
+  </div>
   <div class="quiet-links">
     <button id="demoBtn">Watch a demo dinner first</button>
     <span aria-hidden="true">·</span>
@@ -279,6 +290,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
       <button id="toastBtn">Raise a toast</button>
       <button id="fontBtn" aria-label="Caption size">Bigger captions</button>
       <button id="typeToggle" aria-expanded="false">Type instead</button>
+      <button id="voiceBtn">My voice: female</button>
       <button id="endBtn">End dinner</button>
     </div>
   </div></div>
@@ -485,13 +497,24 @@ $("alertOk").addEventListener("click",()=>{
    synthesized in parallel, and playback is queued so lines never talk
    over each other. If the API is slower than 1.6 s on a line, the
    device voice speaks it rather than leaving silence. */
-const voiceCache=new Map(); // normalized text -> Promise<objectURL|null>
+const voiceCache=new Map(); // voice+normalized text -> Promise<objectURL|null>
+let myVoice=localStorage.getItem("itm-voice")==="default-male"?"default-male":"default-female";
+function renderVoice(){
+  $("voiceFemale").setAttribute("aria-pressed",String(myVoice==="default-female"));
+  $("voiceMale").setAttribute("aria-pressed",String(myVoice==="default-male"));
+  $("voiceBtn").textContent="My voice: "+(myVoice==="default-male"?"male":"female");
+}
+function setVoice(v){myVoice=v;localStorage.setItem("itm-voice",v);renderVoice();warmVoice();}
+$("voiceFemale").addEventListener("click",()=>setVoice("default-female"));
+$("voiceMale").addEventListener("click",()=>setVoice("default-male"));
+$("voiceBtn").addEventListener("click",()=>setVoice(myVoice==="default-male"?"default-female":"default-male"));
+renderVoice();
 const normVoice=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
 function fetchVoice(text){
-  const key=normVoice(text);
+  const key=myVoice+"|"+normVoice(text);
   if(!voiceCache.has(key)){
     voiceCache.set(key,(async()=>{
-      try{const r=await fetch("/api/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:text})});
+      try{const r=await fetch("/api/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:text,voice:myVoice})});
         if(r.ok)return URL.createObjectURL(await r.blob());}catch(e){}
       voiceCache.delete(key);return null;
     })());
@@ -512,7 +535,7 @@ function speakAloud(text){
     for(let i=0;i<chunks.length;i++){
       const url=await Promise.race([jobs[i],new Promise(r=>setTimeout(()=>r("slow"),1600))]);
       if(url&&url!=="slow"){await new Promise(done=>{const a=new Audio(url);a.onended=a.onerror=done;a.play().catch(done);});}
-      else{try{const u=new SpeechSynthesisUtterance(chunks[i]);u.rate=.98;await new Promise(done=>{u.onend=u.onerror=done;speechSynthesis.speak(u);});}catch(e){}}
+      else{try{const u=new SpeechSynthesisUtterance(chunks[i]);u.rate=.98;u.pitch=myVoice==="default-male"?.85:1.05;await new Promise(done=>{u.onend=u.onerror=done;speechSynthesis.speak(u);});}catch(e){}}
     }
   }).catch(()=>{});
 }

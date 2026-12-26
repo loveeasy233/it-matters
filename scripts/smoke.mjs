@@ -18,6 +18,15 @@ ok("welcome: no role config / no mode pill / table hidden",
   await page.evaluate(()=>!document.getElementById("roleDeaf") && !document.getElementById("modePill")
     && !document.getElementById("table").classList.contains("on")
     && !document.getElementById("practice").classList.contains("on")));
+ok("voice picker: female default, tap male, remembered", await page.evaluate(()=>{
+  const f=document.getElementById("voiceFemale"),m=document.getElementById("voiceMale");
+  const before=f.getAttribute("aria-pressed")==="true";
+  m.click();
+  const after=m.getAttribute("aria-pressed")==="true"&&localStorage.getItem("itm-voice")==="default-male"
+    &&document.getElementById("voiceBtn").textContent.includes("male");
+  f.click();
+  return before&&after&&localStorage.getItem("itm-voice")==="default-female";
+}));
 await page.screenshot({path:shot("01-welcome.png")});
 
 // Demo dinner from welcome: table appears, never-mind veil fires
