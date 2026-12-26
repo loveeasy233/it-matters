@@ -32,7 +32,7 @@ body{
     radial-gradient(22px 22px at 74% 78%,rgba(255,160,90,.16),transparent 70%),
     radial-gradient(14px 14px at 22% 86%,rgba(255,190,110,.18),transparent 70%);
 }
-a{color:var(--amber)}button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--amber)}button{font:inherit;cursor:pointer;color:inherit;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .screen{display:none;position:relative;z-index:1}
@@ -47,6 +47,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .lamp.listening .halo{animation:pulse 1.5s ease-in-out infinite}
 .lamp.alert .halo{background:radial-gradient(circle,rgba(255,140,110,.72) 0,rgba(255,138,61,.34) 46%,transparent 70%);animation:pulse .85s ease-in-out infinite}
 .lamp.dim .halo{opacity:.30;animation:none}
+.lamp .halo{transition:opacity 1.1s ease,transform 1.1s ease}
+.lamp svg{transition:filter 1.1s ease}
+.lamp.bright .halo{opacity:1;transform:scale(1.35);background:radial-gradient(circle,rgba(255,205,120,.85) 0,rgba(255,170,80,.38) 45%,transparent 70%);animation:pulse 1.6s ease-in-out infinite}
+.lamp.bright svg{filter:drop-shadow(0 0 42px rgba(255,190,90,.95)) brightness(1.18)}
+.lamp.soft .halo{opacity:.42;transform:scale(.88);animation:breathe 6s ease-in-out infinite}
+.lamp.soft svg{filter:drop-shadow(0 6px 16px rgba(255,160,60,.22)) brightness(.88)}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.08);opacity:1}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
 .lamp svg{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 10px 26px rgba(255,160,60,.35))}
@@ -54,7 +60,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 /* ---------- welcome ---------- */
 #welcome{min-height:100svh;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 22px 40px}
 #welcome.on{display:flex}
-#welcome .lamp{width:min(190px,44vw);height:min(190px,44vw)}
+#welcome .lamp{width:min(270px,62vw);height:min(270px,62vw)}
 h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margin:18px 0 0;letter-spacing:.01em}
 .invite{font-family:var(--serif);font-style:italic;font-size:clamp(20px,3.6vw,27px);color:var(--soft);margin:10px 0 0}
 .welcome-copy{max-width:560px;font-size:clamp(16.5px,2.6vw,19px);line-height:1.65;color:var(--soft);margin:22px auto 0}
@@ -80,32 +86,34 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 
 /* ---------- table ---------- */
 #table{min-height:100svh}
-.table-head{display:flex;align-items:center;gap:14px;max-width:820px;margin:0 auto;padding:20px 22px 0}
-.table-head .lamp{width:54px;height:54px;margin:0;flex:0 0 auto}
+.table-head{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:820px;margin:0 auto;padding:26px 22px 0;text-align:center}
+.table-head .lamp{width:184px;height:184px;margin:0;flex:0 0 auto}
 .table-head .name{font-family:var(--serif);font-size:25px}
 .table-head .where{color:var(--faint);font-size:14px;margin-top:1px}
 .stream{max-width:820px;margin:0 auto;padding:34px 26px 190px;display:flex;flex-direction:column;gap:26px}
 .empty{text-align:center;color:var(--faint);font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.7;padding:56px 20px}
 .msg{max-width:86%;animation:rise .45s ease}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
-.msg .who{display:block;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
-.msg .txt{font-size:clamp(21px,3.4vw,27px);line-height:1.42;font-weight:560}
+.msg .who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.msg .txt{font-size:calc(clamp(21px,3.4vw,27px)*var(--capscale,1));line-height:1.42;font-weight:560}
 .msg.hearing{align-self:flex-start}
 .msg.deaf{align-self:flex-end;text-align:right}
 .msg.deaf .txt{color:#d9f4ea}
-.msg.deaf .who{color:#7fbfa9}
+.msg.deaf .who{color:#7fbfa9;justify-content:flex-end}
+.who .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px rgba(255,180,84,.8);flex:0 0 auto}
+.msg.deaf .who .dot{background:var(--sage);box-shadow:0 0 10px rgba(159,216,201,.8)}
 .msg .voiced{display:block;margin-top:6px;font-size:13.5px;color:#7fbfa9}
 .msg.system{align-self:center;text-align:center;max-width:640px}
 .msg.system .txt{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--soft);font-weight:400}
 .msg.system .who{display:none}
 .msg.flagged .txt{color:#ffc4b4}
 .msg.interim{opacity:.6}
-.camdrawer{display:none;max-width:560px;margin:6px auto 0;padding:0 22px}
+.camdrawer{display:none;max-width:300px;margin:6px auto 0;padding:0 22px}
 .camdrawer.show{display:block;animation:fade .5s ease}
 .camwrap{position:relative;border-radius:26px;overflow:hidden;background:#170e08;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,180,84,.25);aspect-ratio:4/3}
 .camwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .frameguide{position:absolute;inset:8% 17%;border:2px dashed rgba(255,196,120,.8);border-radius:50% 50% 44% 44%/40% 40% 32% 32%;pointer-events:none}
-.camnote{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 13px;text-align:center;font-size:14.5px;color:#ffe9cf;
+.camnote{position:absolute;left:0;right:0;bottom:0;padding:20px 12px 10px;text-align:center;font-size:12.5px;color:#ffe9cf;
   background:linear-gradient(transparent,rgba(20,10,4,.82))}
 .queue{display:none;max-width:640px;margin:18px auto 0;padding:0 22px;text-align:center;
   font-family:var(--serif);font-style:italic;font-size:17.5px;line-height:1.6;color:var(--soft)}
@@ -115,7 +123,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 .dock-inner{max-width:820px;margin:0 auto}
 #statusLine{text-align:center;font-family:var(--serif);font-style:italic;color:var(--soft);font-size:16.5px;min-height:24px;margin-bottom:12px}
 .turns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.turn{border-radius:999px;padding:19px 16px;font-size:19px;font-weight:750;border:1.5px solid rgba(255,196,120,.35);
+.turn{-webkit-touch-callout:none;touch-action:manipulation;border-radius:999px;padding:19px 16px;font-size:19px;font-weight:750;border:1.5px solid rgba(255,196,120,.35);
   background:rgba(64,40,24,.72);color:var(--ink);transition:all .15s ease;touch-action:none;user-select:none;-webkit-user-select:none}
 .turn small{display:block;font-weight:500;font-size:13px;color:var(--soft);margin-top:3px}
 .turn.speak{background:linear-gradient(180deg,#ffc478,var(--amber2));color:#331b04;border-color:transparent;box-shadow:0 10px 30px rgba(255,138,61,.32)}
@@ -138,7 +146,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   background:radial-gradient(700px 520px at 50% 42%,rgba(120,58,32,.96),rgba(22,11,6,.97) 72%);backdrop-filter:blur(4px)}
 .veil.show{display:flex;animation:fade .4s ease}
 .veil-card{max-width:560px;text-align:center}
-.veil-card .lamp{width:110px;height:110px}
+.veil-card .lamp{width:170px;height:170px}
 .veil-card h2{font-family:var(--serif);font-weight:600;font-size:clamp(34px,7vw,48px);margin:16px 0 0}
 .veil-card p{font-size:18.5px;line-height:1.65;color:var(--soft);margin:16px auto 0;max-width:480px}
 .veil-card .sit{margin-top:28px;padding:16px 36px;font-size:18px}
@@ -149,7 +157,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
 
 /* ---------- after dinner ---------- */
 #practice{min-height:100svh;padding:64px 22px 70px;text-align:center}
-#practice .lamp{width:96px;height:96px}
+#practice .lamp{width:150px;height:150px}
 #practice h2{font-family:var(--serif);font-weight:600;font-size:clamp(34px,7vw,50px);margin:18px 0 0}
 #practice .lede{max-width:540px;margin:16px auto 0;font-size:17.5px;line-height:1.65;color:var(--soft)}
 .practice-list{max-width:640px;margin:38px auto 0;display:flex;flex-direction:column;gap:8px;text-align:left}
@@ -180,16 +188,18 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/><circle cx="44" cy="45" r="3.4" fill="#ff9a86" opacity=".65"/><circle cx="76" cy="45" r="3.4" fill="#ff9a86" opacity=".65"/></svg>
   </div>
   <h1>It Matters</h1>
-  <p class="invite">Pull up a chair. Dinner&rsquo;s ready.</p>
+  <p class="invite">Pull up a chair. Never &ldquo;never mind&rdquo; again.</p>
   <p class="welcome-copy">At this table, <b>everyone gets heard</b>. Family speaks, and their words become captions. The Deaf member signs, and the table hears their voice. And nobody gets waved off with <b>&ldquo;never mind.&rdquo;</b></p>
   <button class="sit" id="startBtn">Sit down to dinner</button>
   <div class="quiet-links">
     <button id="demoBtn">Watch a demo dinner first</button>
     <span aria-hidden="true">·</span>
     <button id="mockBtn">Try it without a camera</button>
+    <span aria-hidden="true">·</span>
+    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;padding:8px 6px;text-underline-offset:5px;text-decoration-color:rgba(255,180,84,.45)">Book a human interpreter</a>
   </div>
   <div id="welcomeNote" role="status"></div>
-  <p class="fineprint">One device in the middle of the table. Sitting down asks for your camera and microphone, so signing can be read and speech can be captioned. Nothing is recorded or stored.</p>
+  <p class="fineprint"><b style="color:var(--soft)">The lamp helps with tonight&rsquo;s dinner. People matter for everything bigger.</b><br>One device in the middle of the table. Sitting down asks for your camera and microphone, so signing can be read and speech can be captioned. Nothing is recorded or stored.</p>
   <details class="about">
     <summary>Why this table exists</summary>
     <p><b>90–95% of Deaf children are born to hearing families</b> (Mitchell &amp; Karchmer, 2004), and only about <b>22.9% of families sign regularly at home</b> (Gallaudet Research Institute, 2013–14). So the dinner table is where exclusion happens first: fast talk, flying jokes — and then, &ldquo;never mind, it&rsquo;s not important.&rdquo;</p>
@@ -205,7 +215,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <div class="lamp" id="lamp" aria-hidden="true"><div class="halo"></div>
       <svg viewBox="0 0 120 120"><path d="M36 14h48l11 38H25z" fill="#ffb454"/><path d="M36 14h48l3.4 11H32.6z" fill="#ffd08a"/><circle cx="60" cy="43" r="9.5" fill="#fff3d6"/><rect x="56" y="52" width="8" height="34" rx="4" fill="#9a7350"/><ellipse cx="60" cy="95" rx="27" ry="7" fill="#7d5a3c"/><circle cx="52" cy="39" r="2.7" fill="#5a3a1a"/><circle cx="68" cy="39" r="2.7" fill="#5a3a1a"/><path d="M53 46q7 6 14 0" stroke="#5a3a1a" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>
     </div>
-    <div><div class="name">It Matters</div><div class="where">Sunday dinner, everyone&rsquo;s here</div></div>
+    <div><div class="name">It Matters</div><div class="where">Sunday dinner, everyone&rsquo;s here</div><div class="where" style="margin-top:6px;color:var(--soft)">One voice at a time &middot; Face each other &middot; Never &ldquo;never mind&rdquo;</div></div>
   </div>
 
   <div class="camdrawer" id="camDrawer">
@@ -224,7 +234,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
   <div class="dock"><div class="dock-inner">
     <div id="statusLine" role="status">The floor belongs to everyone.</div>
     <div class="turns">
-      <button class="turn speak" id="speakBtn" disabled>Hold to speak<small>family talks, captions appear</small></button>
+      <button class="turn speak active" id="speakBtn" disabled aria-pressed="true">Listening<small>family talks, captions appear — tap to pause</small></button>
       <button class="turn sign" id="signBtn" disabled>Sign now<small>sign in ASL, the table hears you</small></button>
     </div>
     <form id="typeForm">
@@ -234,6 +244,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     </form>
     <div class="dock-links">
       <button id="missBtn">What did I miss?</button>
+      <button id="fontBtn" aria-label="Caption size">Bigger captions</button>
       <button id="typeToggle" aria-expanded="false">Type instead</button>
       <button id="endBtn">End dinner</button>
     </div>
@@ -252,6 +263,8 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,76px);margi
     <button id="starterBtn">Show me a few starter sentences</button>
     <span aria-hidden="true">·</span>
     <button id="backBtn">Back to the table</button>
+    <span aria-hidden="true">·</span>
+    <a href="https://www.nad.org/resources/american-sign-language/interpreting/" target="_blank" rel="noopener" style="color:var(--soft);font-size:16px;text-underline-offset:5px">When every word matters: book a human interpreter</a>
   </div>
 </main>
 
@@ -283,7 +296,7 @@ const stream=$("stream"),lamp=$("lamp"),statusLine=$("statusLine");
 let mode="idle"; // idle | live | mock | demo
 let history=[]; // {who:'hearing'|'deaf'|'system', text, flagged, el}
 let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null;
-let speaking=false,signing=false,idleTimer=null,demoTimers=[];
+let micOn=true,signing=false,idleTimer=null,demoTimers=[];
 const NEVER=[/\bnever\s*mind\b/i,/\bnot important\b/i,/\bi'?ll tell you later\b/i,/\bforget it\b/i,/\bdoesn'?t matter\b/i];
 
 function showScreen(name){
@@ -302,12 +315,13 @@ function addMsg(who,text,opts={}){
   const div=document.createElement("div");
   div.className="msg "+who+(flagged?" flagged":"");
   const whoLabel=who==="hearing"?"Family":who==="deaf"?"Signed":"";
-  div.innerHTML=(whoLabel?`<span class="who">${whoLabel}</span>`:"")+`<span class="txt">${esc(text)}</span>`+(who==="deaf"&&opts.voiced!==false?`<span class="voiced">spoken aloud for the table</span>`:"");
+  div.innerHTML=(whoLabel?`<span class="who"><span class="dot" aria-hidden="true"></span>${whoLabel}</span>`:"")+`<span class="txt">${esc(text)}</span>`+(who==="deaf"&&opts.voiced!==false?`<span class="voiced">spoken aloud for the table</span>`:"");
   if(who==="deaf"){div.title="Tap to correct this line";div.style.cursor="pointer";div.addEventListener("click",()=>{
     const fixed=prompt("Fix your line — your words, your call:",text);
     if(fixed&&fixed.trim()){div.querySelector(".txt").textContent=fixed.trim();const h=history.find(x=>x.el===div);if(h)h.text=fixed.trim();speakAloud(fixed.trim());}
   });}
   stream.appendChild(div);scrollToLatest();
+  if(who==="deaf")setLamp("bright");else if(who==="hearing")setLamp("soft");
   history.push({who,text,flagged,el:div,at:Date.now()});
   if(flagged)neverMindAlert(text);
   armIdle();
@@ -353,7 +367,7 @@ function runScript(){
   const step=()=>{
     if(i>=SCRIPT.length){addMsg("system","That's the demo dinner. At a real table, those lines come from your family's voices — and real signing.");setLamp("");setStatus("Your turn, whenever you're ready.");return;}
     const[who,text]=SCRIPT[i++];
-    setLamp(who==="deaf"?"listening":"");
+    setLamp(who==="deaf"?"bright":"soft");
     addMsg(who,text);
     if(who==="deaf")speakAloud(text);
     demoTimers.push(setTimeout(step,3400));
@@ -370,7 +384,7 @@ $("demoBtn").addEventListener("click",()=>{
 $("mockBtn").addEventListener("click",()=>{
   mode="mock";showScreen("table");enableTurns(true);
   setStatus("No camera tonight — the buttons will play along.");
-  addMsg("system","Hold “speak” or tap “Sign now.” Sample lines will appear so you can feel how the table works.");
+  addMsg("system","Listening is already on — tap it to pause. Tap “Sign now” and sample lines will appear so you can feel how the table works.");
 });
 
 /* ---------- live session ---------- */
@@ -452,13 +466,13 @@ function handleEvent(ev){
     $("queueBox").classList.remove("show");enableTurns(true);setLamp("");
     setStatus("You're seated. Speak, or sign — the floor is yours.");
     addMsg("system","You're seated. The floor belongs to everyone.");
-    sendEvent({type:"asr.mute"});armIdle();
+    sendEvent({type:micOn?"asr.unmute":"asr.mute"});armIdle();
   }
-  if(ev.type==="asr.transcript.delta"&&speaking)showInterim("hearing",ev.text);
+  if(ev.type==="asr.transcript.delta"&&micOn)showInterim("hearing",ev.text);
   if(ev.type==="asr.transcript.done"&&ev.text){clearInterim();addMsg("hearing",ev.text.trim());}
   if(ev.type==="slr.transcript.delta"&&signing)showInterim("deaf",ev.text);
   if(ev.type==="slr.transcript.done"){
-    clearInterim();signing=false;$("signBtn").classList.remove("active");setLamp("");
+    clearInterim();signing=false;$("signBtn").classList.remove("active");
     setStatus("The floor belongs to everyone.");
     if(ev.text&&ev.text.trim()){addMsg("deaf",ev.text.trim());speakAloud(ev.text.trim());}
     else addMsg("system","The lamp didn't catch that one. Face the camera, hands in the light, and sign it once more — it matters.");
@@ -473,7 +487,7 @@ function handleEvent(ev){
 function showInterim(who,text){
   if(!text)return;
   if(!interimEl){interimEl=document.createElement("div");interimEl.className="msg interim "+who;stream.appendChild(interimEl);}
-  interimEl.innerHTML=`<span class="who">${who==="hearing"?"Family":"Signed"}</span><span class="txt">${esc(text)}</span>`;
+  interimEl.innerHTML=`<span class="who"><span class="dot" aria-hidden="true"></span>${who==="hearing"?"Family":"Signed"}</span><span class="txt">${esc(text)}</span>`;
   scrollToLatest();
 }
 function clearInterim(){interimEl?.remove();interimEl=null;}
@@ -488,27 +502,40 @@ async function hangup(quiet){
 const MOCK_HEARING=["Grandma, tell us about the dumpling incident again.","Your cousin starts her new job in March!","Oh — never mind, it's not important.","Sorry, saying it again: Dad tried to board a plane with frozen dumplings.","Who wants seconds? There's plenty."];
 const MOCK_DEAF=["Save me the biggest bowl, please.","Frozen dumplings. A family heirloom at this point.","Next Sunday, my place. I'm cooking.","Tell her I said congratulations — and to call me."];
 let mh=0,md=0;
-function pressSpeak(on){
-  if(mode==="mock"||mode==="demo"){if(on)addMsg("hearing",MOCK_HEARING[mh++%MOCK_HEARING.length]);return;}
-  if(mode!=="live")return;
-  speaking=on;$("speakBtn").classList.toggle("active",on);setLamp(on?"listening":"");
-  setStatus(on?"Listening…":"The floor belongs to everyone.");
-  sendEvent({type:on?"asr.unmute":"asr.mute"});
+function renderMic(){
+  const b=$("speakBtn");
+  b.classList.toggle("active",micOn);b.setAttribute("aria-pressed",String(micOn));
+  b.innerHTML=micOn?"Listening<small>family talks, captions appear — tap to pause</small>"
+                   :"Paused<small>tap when the family wants captions again</small>";
 }
-$("speakBtn").addEventListener("pointerdown",e=>{e.preventDefault();pressSpeak(true);});
-["pointerup","pointerleave","pointercancel"].forEach(t=>$("speakBtn").addEventListener(t,()=>pressSpeak(false)));
+function toggleMic(){
+  micOn=!micOn;renderMic();
+  if(mode==="live")sendEvent({type:micOn?"asr.unmute":"asr.mute"});
+  setStatus(micOn?"Listening — the lamp is low so signing can shine.":"Paused. The table can just eat for a bit.");
+  if(micOn&&(mode==="mock"||mode==="demo"))setTimeout(()=>addMsg("hearing",MOCK_HEARING[mh++%MOCK_HEARING.length]),500);
+}
+$("speakBtn").addEventListener("click",toggleMic);
+$("speakBtn").addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".turn"))e.preventDefault();});
+renderMic();
 $("signBtn").addEventListener("click",()=>{
   if(mode==="mock"||mode==="demo"){
-    setLamp("listening");$("signBtn").classList.add("active");setStatus("Signing…");
-    setTimeout(()=>{setLamp("");$("signBtn").classList.remove("active");setStatus("The floor belongs to everyone.");
+    setLamp("bright");$("signBtn").classList.add("active");setStatus("Signing — the lamp leans in…");
+    setTimeout(()=>{$("signBtn").classList.remove("active");setStatus("The floor belongs to everyone.");
       const t=MOCK_DEAF[md++%MOCK_DEAF.length];addMsg("deaf",t);speakAloud(t);},1400);
     return;
   }
   if(mode!=="live")return;
   $("camDrawer").classList.add("show");
-  if(!signing){signing=true;$("signBtn").classList.add("active");setLamp("listening");
-    sendEvent({type:"slr.start"});setStatus("Signing… tap again when you're done.");scrollToLatest();}
+  if(!signing){signing=true;$("signBtn").classList.add("active");setLamp("bright");
+    sendEvent({type:"slr.start"});setStatus("Signing — the lamp leans in. Tap again when you're done.");scrollToLatest();}
   else{sendEvent({type:"slr.stop"});setStatus("Got it — turning your signing into words…");}
+});
+let capScale=1;
+$("fontBtn").addEventListener("click",()=>{
+  capScale=capScale>=1.45?1:capScale+0.22;
+  document.documentElement.style.setProperty("--capscale",capScale.toFixed(2));
+  $("fontBtn").textContent=capScale>=1.45?"Caption size: biggest":"Bigger captions";
 });
 $("typeToggle").addEventListener("click",()=>{
   const f=$("typeForm"),open=f.classList.toggle("show");
@@ -522,9 +549,15 @@ $("typeForm").addEventListener("submit",e=>{
 
 /* ---------- recap & after dinner ---------- */
 $("missBtn").addEventListener("click",()=>{
-  const recent=history.filter(h=>h.who!=="system").slice(-6);
+  const said=history.filter(h=>h.who!=="system");
+  const recent=said.slice(-6);
+  const laughs=said.filter(h=>/ha|funny|dumpling|heirloom|joke/i.test(h.text)).slice(-2);
+  const asked=said.filter(h=>h.who==="hearing"&&/\?/.test(h.text)).slice(-3);
+  const flagged=said.filter(h=>h.flagged);
+  const sec=(title,items)=>items.length?`<p style="margin:18px 0 8px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)">${title}</p><ul>`+items.map(h=>`<li>${esc(h.text)}</li>`).join("")+"</ul>":"";
   $("recapList").innerHTML=recent.length
-    ?"<ul>"+recent.map(h=>`<li>${esc(h.text)}${h.flagged?" <b>— this one almost got “never mind”-ed. It mattered.</b>":""}</li>`).join("")+"</ul>"
+    ?sec("Someone asked you",asked)+sec("Just now",recent)+sec("The laughs",laughs)
+      +(flagged.length?`<p style="margin-top:16px"><b>${flagged.length} line${flagged.length>1?"s":""} almost got “never mind”-ed tonight. It mattered — and it got said again.</b></p>`:"")
     :"<p style='text-align:center;color:var(--soft);font-family:var(--serif);font-style:italic;font-size:18px'>Nothing yet — the table is still quiet.<br>The first joke will land here.</p>";
   $("recapBox").classList.add("show");$("recapOk").focus();
 });

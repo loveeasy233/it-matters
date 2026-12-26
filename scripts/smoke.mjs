@@ -54,12 +54,19 @@ ok("typed never-mind triggers veil",true);
 await page.click("#alertOk");
 
 // Practice turns (demo mode buttons play sample lines)
-await page.evaluate(()=>{const b=document.getElementById("speakBtn");b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));});
+ok("mic toggle defaults on", await page.$eval("#speakBtn",e=>e.getAttribute("aria-pressed")==="true"&&e.innerText.includes("Listening")));
+await page.click("#speakBtn"); // pause
+ok("tap pauses listening", await page.$eval("#speakBtn",e=>e.getAttribute("aria-pressed")==="false"&&e.innerText.includes("Paused")));
+await page.click("#speakBtn"); // resume -> sample line
 await page.waitForFunction(()=>document.body.innerText.includes("dumpling incident"));
-ok("speak sample line",true);
+ok("tap resumes + sample line",true);
+ok("lamp soft while family captions", await page.$eval("#lamp",e=>e.className.includes("soft")));
+await page.click("#fontBtn");
+ok("caption size grows", await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--capscale").trim()!==""));
 await page.click("#signBtn");
 await page.waitForFunction(()=>document.body.innerText.includes("biggest bowl"),{timeout:5000});
 ok("sign sample line + voiced label", await page.evaluate(()=>document.body.innerText.includes("spoken aloud")));
+ok("lamp bright when Deaf member signs", await page.$eval("#lamp",e=>e.className.includes("bright")));
 
 // End dinner -> after-dinner screen with tonight's cards
 await page.click("#endBtn");
@@ -75,6 +82,18 @@ await page.waitForFunction(()=>document.body.innerText.includes("can't sign just
 ok("avatar graceful fallback",true);
 await page.click("#backBtn");
 ok("back to table", await page.$eval("#table",e=>e.classList.contains("on")));
+
+// Tablet table (user's device class) + no long-press context menu on turns
+await page.setViewport({width:1180,height:820});await page.goto(base,{waitUntil:"networkidle0"});
+await page.click("#mockBtn");
+await new Promise(r=>setTimeout(r,600));
+await page.screenshot({path:shot("07-tablet.png")});
+ok("tablet table renders, big lamp", await page.evaluate(()=>document.getElementById("lamp").getBoundingClientRect().width>=140));
+ok("turn buttons suppress context menu", await page.evaluate(()=>{
+  const b=document.getElementById("speakBtn");
+  const ev=new MouseEvent("contextmenu",{bubbles:true,cancelable:true});
+  b.dispatchEvent(ev);return ev.defaultPrevented;
+}));
 
 // Mobile welcome
 await page.setViewport({width:390,height:844});await page.goto(base,{waitUntil:"networkidle0"});
