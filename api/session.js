@@ -25,6 +25,13 @@ module.exports = async (req, res) => {
           slr: {
             model: "iris.5.glance",
             continuous: true,
+            // Latency tuning (2026-12-26): eager locks phrases sooner;
+            // a glimpse interim model at 4 Hz shows words earlier while
+            // glance still decodes/locks (billed at glance, the higher
+            // rate); 30 fps gives the model more to work with per sign.
+            eagerness: "eager",
+            fps: 30,
+            interim: { model: "iris.5.glimpse", rate_hz: 4 },
             sign_activity_detection: { enabled: true, autotrigger: true },
           },
         },

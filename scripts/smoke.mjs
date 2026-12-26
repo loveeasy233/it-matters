@@ -121,6 +121,9 @@ ok("mock: both directions land without pressing anything",true);
 ok("mock: seat appears only when a voice arrives", await page.evaluate(()=>document.querySelectorAll("#seatRing .seat").length>=1));
 ok("lamp bright + You seat lit when Deaf member signs", await page.evaluate(()=>document.getElementById("lamp").className.includes("bright")&&document.querySelector('.seat.you').classList.contains("on")));
 ok("tablet table renders, big lamp", await page.evaluate(()=>document.getElementById("lamp").getBoundingClientRect().width>=140));
+ok("voice pipeline: prefetch/cache/queue present", await page.evaluate(()=>
+  typeof speakAloud==="function"&&typeof prefetchVoice==="function"&&typeof warmVoice==="function"
+  &&typeof fetchVoice==="function"&&TABLE_PHRASES.length>=6));
 ok("turn buttons suppress context menu", await page.evaluate(()=>{
   const b=document.getElementById("speakBtn");
   const ev=new MouseEvent("contextmenu",{bubbles:true,cancelable:true});

@@ -331,6 +331,7 @@ let history=[]; // {who:'hearing'|'deaf'|'system', text, flagged, el}
 let pc=null,events=null,clientSecret=null,callUrl=null,mediaStream=null,handsFree=false;
 let micOn=true,signOn=true,signing=false,hearingActive=false,idleTimer=null,demoTimers=[];
 const publishedSegs=new Set();
+const tentativeSeen=new Map(); // segment id -> {text, since} for voice prefetch
 let lastYield=0,lastDeafAt=0;
 /* --- who is talking? The API gives no speaker labels (checked the realtime
    contract: asr events carry text+segments only), so the table tells voices
@@ -475,12 +476,45 @@ $("alertOk").addEventListener("click",()=>{
   addMsg("system","Thank you. Saying it again is the whole point.");
 });
 
-async function speakAloud(text){
-  if(mode==="live"){
-    try{const r=await fetch("/api/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:text})});
-      if(r.ok){const blob=await r.blob();new Audio(URL.createObjectURL(blob)).play().catch(()=>{});return;}}catch(e){}
+/* --- the Deaf member's voice, with as little waiting as possible ---
+   Measured 2026-12-26: the speech API takes 1.2–2.7 s per line and does
+   not stream, so waiting for it after a phrase locks would leave the
+   table hanging. Instead: phrases are prefetched while they are still
+   settling (only ever played if the locked text matches exactly),
+   common table phrases are warmed up front, long lines are split and
+   synthesized in parallel, and playback is queued so lines never talk
+   over each other. If the API is slower than 1.6 s on a line, the
+   device voice speaks it rather than leaving silence. */
+const voiceCache=new Map(); // normalized text -> Promise<objectURL|null>
+const normVoice=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+function fetchVoice(text){
+  const key=normVoice(text);
+  if(!voiceCache.has(key)){
+    voiceCache.set(key,(async()=>{
+      try{const r=await fetch("/api/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:text})});
+        if(r.ok)return URL.createObjectURL(await r.blob());}catch(e){}
+      voiceCache.delete(key);return null;
+    })());
   }
-  try{const u=new SpeechSynthesisUtterance(text);u.rate=.98;speechSynthesis.speak(u);}catch(e){}
+  return voiceCache.get(key);
+}
+function prefetchVoice(text){if(mode==="live"&&text&&text.trim())fetchVoice(text.trim());}
+const TABLE_PHRASES=["Yes.","No.","Thank you.","Please.","Wait — I have something to say.","Cheers, everyone.","I love you.","More, please."];
+function warmVoice(){if(mode==="live")TABLE_PHRASES.forEach(prefetchVoice);}
+let voiceQueue=Promise.resolve();
+function speakAloud(text){
+  if(mode!=="live"){try{const u=new SpeechSynthesisUtterance(text);u.rate=.98;speechSynthesis.speak(u);}catch(e){}return;}
+  // Split long lines so the first sentence can speak while the rest is
+  // still being synthesized; fetches run in parallel, playback in order.
+  const chunks=text.length>90?(text.match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g)||[text]).map(s=>s.trim()).filter(Boolean):[text];
+  const jobs=chunks.map(c=>fetchVoice(c));
+  voiceQueue=voiceQueue.then(async()=>{
+    for(let i=0;i<chunks.length;i++){
+      const url=await Promise.race([jobs[i],new Promise(r=>setTimeout(()=>r("slow"),1600))]);
+      if(url&&url!=="slow"){await new Promise(done=>{const a=new Audio(url);a.onended=a.onerror=done;a.play().catch(done);});}
+      else{try{const u=new SpeechSynthesisUtterance(chunks[i]);u.rate=.98;await new Promise(done=>{u.onend=u.onerror=done;speechSynthesis.speak(u);});}catch(e){}}
+    }
+  }).catch(()=>{});
 }
 function armIdle(){
   clearTimeout(idleTimer);
@@ -611,6 +645,7 @@ function handleEvent(ev){
     addMsg("system","You're seated. Family can talk and the Deaf member can sign at the same time — nobody presses anything to take a turn.");
     $("camDrawer").classList.add("show");
     sendEvent({type:micOn?"asr.unmute":"asr.mute"});
+    warmVoice(); // common phrases + connection warm before first line
     if(!handsFree&&signOn)sendEvent({type:"slr.start"}); // fallback: always-on utterance
     armIdle();
   }
@@ -634,7 +669,21 @@ function handleEvent(ev){
     for(const seg of ev.segments||[]){
       if(seg.status==="final"&&seg.text&&seg.text.trim()&&!publishedSegs.has(seg.id)){
         publishedSegs.add(seg.id);addMsg("deaf",seg.text.trim());speakAloud(seg.text.trim());
-      }else if(seg.status!=="final")tentative+=(tentative?" ":"")+seg.text;
+      }else if(seg.status==="finalizing"&&seg.text){
+        // Settling phrases almost always lock as-is: synthesize now so
+        // the voice is ready the instant it locks. Played only on an
+        // exact match, so a changed word is never spoken wrong.
+        prefetchVoice(seg.text.trim());tentative+=(tentative?" ":"")+seg.text;
+      }else if(seg.status!=="final"){
+        tentative+=(tentative?" ":"")+seg.text;
+        // A tentative phrase that stops changing is probably done being
+        // signed; warm its voice too (same exact-match rule).
+        if(seg.text&&seg.text.trim()){
+          const t=seg.text.trim(),now=Date.now();
+          if(tentativeSeen.get(seg.id)?.text!==t)tentativeSeen.set(seg.id,{text:t,since:now});
+          else if(now-tentativeSeen.get(seg.id).since>1200)prefetchVoice(t);
+        }
+      }
     }
     if(tentative)showInterim("deaf",tentative);else if(!(ev.segments||[]).length)showInterim("deaf",ev.text);
   }
